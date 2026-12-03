@@ -28,7 +28,7 @@ namespace Demo
                 Console.WriteLine("Advanced");
                 Console.WriteLine("7. Your own policy and inspector");
                 Console.WriteLine("8. Dependency injection");
-                Console.WriteLine("9. Async version for web servers (EvaluateAsync)");
+                Console.WriteLine("9. Async version for web servers (EvaluateAsync, needed with async hooks)");
                 Console.WriteLine("10. Manage License");
                 Console.WriteLine("11. Exit");
                 Console.Write("Select an option: ");
@@ -39,11 +39,11 @@ namespace Demo
                 {
                     switch (choice)
                     {
-                        case "1": await QuickStartDemo.StartDemo(); break;
-                        case "2": await AccessControlDemo.StartDemo(); break;
-                        case "3": await SourceAndFreshnessDemo.StartDemo(); break;
-                        case "4": await InjectionDemo.StartDemo(); break;
-                        case "5": await RedactionDemo.StartDemo(); break;
+                        case "1": QuickStartDemo.StartDemo(); break;
+                        case "2": AccessControlDemo.StartDemo(); break;
+                        case "3": SourceAndFreshnessDemo.StartDemo(); break;
+                        case "4": InjectionDemo.StartDemo(); break;
+                        case "5": RedactionDemo.StartDemo(); break;
                         case "6": await AuditDemo.StartDemo(); break;
                         case "7": await YourOwnPolicyDemo.StartDemo(); break;
                         case "8": await DependencyInjectionDemo.StartDemo(); break;

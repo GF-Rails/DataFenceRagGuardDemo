@@ -1,4 +1,4 @@
-// DataFenceComponents Copyright (c) 2026 All rights reserved.
+﻿// DataFenceComponents Copyright (c) 2026 All rights reserved.
 using DataFence.RagGuard;
 
 namespace Demo.Tests
@@ -8,7 +8,7 @@ namespace Demo.Tests
         // Demo only, not part of the components.
         // RagGuard sits between your retriever and your prompt. You pass it the chunks your retriever returned and the
         // signed-in user. It returns only the chunks that user may see, with injection text and sensitive data handled.
-        public static async Task StartDemo()
+        public static void StartDemo()
         {
             var guard = new RagGuard();
             var user = DemoSupport.Caller("alice", "acme");
@@ -21,8 +21,8 @@ namespace Demo.Tests
                 DemoSupport.Chunk("c3", "https://wiki/hr", "Employee SSN 123-45-6789 is on file.")
             };
 
-            Console.WriteLine("1. Three chunks come back from the retriever (using await guard.EvaluateAsync).");
-            var result = await guard.EvaluateAsync(retrieved, user);
+            Console.WriteLine("1. Three chunks come back from the retriever (using guard.Evaluate).");
+            var result = guard.Evaluate(retrieved, user);
             DemoSupport.Print(result);
 
             Console.WriteLine("\n2. Only the approved chunks go into the prompt.");

@@ -26,7 +26,7 @@ var chunks = new[]
 };
 
 ClaimsPrincipal user = /* the signed-in user, with a tenant_id claim */;
-RagEvaluationResult result = await guard.EvaluateAsync(chunks, user);
+RagEvaluationResult result = guard.Evaluate(chunks, user);
 
 foreach (ApprovedChunk chunk in result.ApprovedChunks)
 {
@@ -34,7 +34,7 @@ foreach (ApprovedChunk chunk in result.ApprovedChunks)
 }
 ```
 
-`EvaluateAsync` is the only entry point. There is no synchronous overload.
+`Evaluate` runs on the calling thread and needs no `async`. It throws `InvalidOperationException` when an audit log, inspector or policy is registered, because those are asynchronous. In that case, or in a web server, use `await guard.EvaluateAsync(chunks, user)`. Both methods give the same result.
 
 ## Dependency injection
 

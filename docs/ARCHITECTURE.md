@@ -3,7 +3,7 @@
 ## Where it sits
 
 ```
-vector store -> retriever -> RagGuard.EvaluateAsync -> prompt builder -> model
+vector store -> retriever -> RagGuard.Evaluate or EvaluateAsync -> prompt builder -> model
 ```
 
 RagGuard runs in your process after retrieval and before the prompt is built. It does not store, index or retrieve documents.
@@ -14,7 +14,7 @@ RagGuard runs in your process after retrieval and before the prompt is built. It
 - No LLM, machine learning, database or network code runs during evaluation.
 - Stateless and thread-safe. One `RagGuard` instance can serve every request.
 - Fail closed. A missing label, a timeout or an unexpected error never lets a chunk through.
-- One async entry point, `EvaluateAsync`.
+- Two entry points, `Evaluate` (synchronous) and `EvaluateAsync`. `Evaluate` throws when an asynchronous audit log, inspector or policy is registered.
 
 ## Pipeline
 

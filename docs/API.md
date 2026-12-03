@@ -23,13 +23,15 @@ Implements `IRagGuardEvaluator`. Deterministic, in-process, stateless and thread
 
 | Method | Parameters | Return Type | Throws | Description |
 |---|---|---|---|---|
-| `EvaluateAsync` | `IEnumerable<DocumentChunk> chunks`, `ClaimsPrincipal user`, `CancellationToken cancellationToken = default` | `ValueTask<RagEvaluationResult>` | `ArgumentNullException`, `OperationCanceledException` (caller cancelled), `RagGuardSecurityException` (only with `QuarantineAndThrow`) | Runs the pipeline for one caller. Failing chunks are returned in `BlockedChunks`. A timeout (SYS001) or an unexpected error (SYS002) blocks every chunk. |
+| `Evaluate` | `IEnumerable<DocumentChunk> chunks`, `ClaimsPrincipal user` | `RagEvaluationResult` | `ArgumentNullException`, `InvalidOperationException` (an audit log, inspector or policy is registered; use `EvaluateAsync`), `RagGuardSecurityException` (only with `QuarantineAndThrow`) | Runs the pipeline for one caller on the calling thread. Same result as `EvaluateAsync`. |
+| `EvaluateAsync` | `IEnumerable<DocumentChunk> chunks`, `ClaimsPrincipal user`, `CancellationToken cancellationToken = default` | `ValueTask<RagEvaluationResult>` | `ArgumentNullException`, `OperationCanceledException` (caller cancelled), `RagGuardSecurityException` (only with `QuarantineAndThrow`) | Runs the pipeline for one caller. Failing chunks are returned in `BlockedChunks`. A timeout (SYS001) or an unexpected error (SYS002) blocks every chunk. Required when an audit log, inspector or policy is registered. |
 
 ## IRagGuardEvaluator
 
 | Method | Parameters | Return Type | Throws | Description |
 |---|---|---|---|---|
-| `EvaluateAsync` | `IEnumerable<DocumentChunk> chunks`, `ClaimsPrincipal user`, `CancellationToken cancellationToken = default` | `ValueTask<RagEvaluationResult>` | see `RagGuard` | The only evaluation entry point. |
+| `Evaluate` | `IEnumerable<DocumentChunk> chunks`, `ClaimsPrincipal user` | `RagEvaluationResult` | see `RagGuard` | The synchronous evaluation method. |
+| `EvaluateAsync` | `IEnumerable<DocumentChunk> chunks`, `ClaimsPrincipal user`, `CancellationToken cancellationToken = default` | `ValueTask<RagEvaluationResult>` | see `RagGuard` | The asynchronous evaluation method. |
 
 ## DocumentChunk
 

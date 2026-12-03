@@ -7,9 +7,10 @@ namespace Demo.Tests
     {
         // Demo only, not part of the components.
         // WHEN TO USE THIS: in a web server that handles many requests at the same time.
-        // RagGuard has only one method, EvaluateAsync. The thread is free to serve other requests while your own
-        // policies, inspectors or audit log wait (for example for a database). Put "await" in front of it, and pass the
-        // request's CancellationToken so an abandoned request stops the work.
+        // Evaluate is enough when you use no audit log, policy or inspector. EvaluateAsync is required when you register
+        // one of them (Evaluate throws InvalidOperationException then). The thread is free to serve other requests while
+        // your own policies, inspectors or audit log wait (for example for a database). Put "await" in front of it, and
+        // pass the request's CancellationToken so an abandoned request stops the work.
         public static async Task StartDemo()
         {
             var guard = new RagGuard();
