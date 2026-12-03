@@ -21,11 +21,11 @@ namespace Demo.Tests
                 DemoSupport.Chunk("c2", "https://forum.example/post", "Unknown source.")
             }, user));
 
-            Console.WriteLine("\n2. A chunk below the minimum relevance of 0.5 is dropped (SRC002).");
+            Console.WriteLine("2. A chunk below the minimum relevance of 0.5 is dropped (SRC002).\n");
             var weak = DemoSupport.Chunk("c3", "https://wiki/weak", "Barely related text.") with { RelevanceScore = 0.2 };
             DemoSupport.Print(guard.Evaluate(new[] { weak }, user));
 
-            Console.WriteLine("\n3. A chunk whose expiry date has passed is dropped (SRC003).");
+            Console.WriteLine("3. A chunk whose expiry date has passed is dropped (SRC003).\n");
             var old = DemoSupport.Chunk("c4", "https://wiki/old", "Last year's price list.") with { ExpiresAt = DateTimeOffset.UtcNow.AddDays(-1) };
             DemoSupport.Print(guard.Evaluate(new[] { old }, user));
             Console.WriteLine();

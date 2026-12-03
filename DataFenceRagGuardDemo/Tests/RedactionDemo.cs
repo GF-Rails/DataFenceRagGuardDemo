@@ -16,15 +16,15 @@ namespace Demo.Tests
             Console.WriteLine("1. TokenReplace (the default) replaces each value with a token.");
             DemoSupport.Print(new RagGuard().Evaluate(new[] { chunk }, user));
 
-            Console.WriteLine("\n2. PartialMask keeps the last four characters. Keys and passwords are never partly shown.");
+            Console.WriteLine("2. PartialMask keeps the last four characters. Keys and passwords are never partly shown.\n");
             var mask = new RagGuard(new RagGuardOptions { PiiRedactionMode = RedactionMode.PartialMask });
             DemoSupport.Print(mask.Evaluate(new[] { chunk }, user));
 
-            Console.WriteLine("\n3. SuppressChunk removes the whole chunk instead.");
+            Console.WriteLine("3. SuppressChunk removes the whole chunk instead.\n");
             var suppress = new RagGuard(new RagGuardOptions { PiiRedactionMode = RedactionMode.SuppressChunk });
             DemoSupport.Print(suppress.Evaluate(new[] { chunk }, user));
 
-            Console.WriteLine("\n4. A rule can be turned off. Here emails are allowed through (SEN003 disabled).");
+            Console.WriteLine("4. A rule can be turned off. Here emails are allowed through (SEN003 disabled).\n");
             var options = new RagGuardOptions();
             options.DisableRule(RuleCodes.Email);
             DemoSupport.Print(new RagGuard(options).Evaluate(new[] { chunk }, user));

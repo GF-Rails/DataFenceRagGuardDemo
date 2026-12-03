@@ -25,7 +25,7 @@ namespace Demo.Tests
             var result = guard.Evaluate(retrieved, user);
             DemoSupport.Print(result);
 
-            Console.WriteLine("\n2. Only the approved chunks go into the prompt.");
+            Console.WriteLine("2. Only the approved chunks go into the prompt.\n");
             string context = string.Join("\n", result.ApprovedChunks.Select(c => c.Content));
             Console.WriteLine("   " + context.Replace("\n", "\n   "));
             Console.WriteLine();

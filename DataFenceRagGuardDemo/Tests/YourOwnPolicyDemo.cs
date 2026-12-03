@@ -1,4 +1,4 @@
-// DataFenceComponents Copyright (c) 2026 All rights reserved.
+﻿// DataFenceComponents Copyright (c) 2026 All rights reserved.
 using System.Security.Claims;
 using DataFence.RagGuard;
 
@@ -23,7 +23,7 @@ namespace Demo.Tests
             }, user);
             DemoSupport.Print(result);
 
-            Console.WriteLine("\n2. A custom inspector can block on your own check. Here it blocks the word 'confidential'.");
+            Console.WriteLine("2. A custom inspector can block on your own check. Here it blocks the word 'confidential'.\n");
             var inspected = new RagGuard(new RagGuardOptions(), inspectors: new IChunkInspector[] { new WordInspector("confidential") });
             DemoSupport.Print(await inspected.EvaluateAsync(new[]
             {
