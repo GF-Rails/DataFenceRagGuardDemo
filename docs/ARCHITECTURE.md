@@ -14,7 +14,7 @@ RagGuard runs in your process after retrieval and before the prompt is built. It
 - No LLM, machine learning, database or network code runs during evaluation.
 - Stateless and thread-safe. One `RagGuard` instance can serve every request.
 - Fail closed. A missing label, a timeout or an unexpected error never lets a chunk through.
-- Two entry points, `Evaluate` (synchronous) and `EvaluateAsync`. `Evaluate` throws when an asynchronous audit log, inspector or policy is registered.
+`Evaluate` runs the synchronous methods of policies and inspectors and throws `InvalidOperationException` if one has only an asynchronous method. `EvaluateAsync` runs the asynchronous methods, which call the synchronous ones by default. An audit log
 
 ## Pipeline
 
@@ -72,7 +72,7 @@ Card numbers are reported only when they pass the Luhn check.
 
 ## Audit
 
-`IRagAuditLog` is the only audit contract. RagGuard does not chain or sign events. Send them to an append-only store, or to a tamper-evident logger of your choice.
+`IAuditLog` is the only audit contract (`NullAuditLog` and `DelegateAuditLog` are provided). RagGuard does not chain or sign events. Send them to an append-only store, or to a tamper-evident logger of your choice.
 
 Events contain the tenant, caller, chunk id, source, outcome, rule findings, a correlation id shared by one evaluation, a timestamp and a duration. They never contain chunk text or matched values.
 
@@ -80,7 +80,7 @@ Events contain the tenant, caller, chunk id, source, outcome, rule findings, a c
 
 - `IChunkPolicy` for custom access rules (ACC005).
 - `IChunkInspector` for your own check on the sanitized text, for example a semantic detector.
-- `IRagAuditLog` for your audit destination.
+- `IAuditLog` for your audit destination.
 
 ## Configuration
 

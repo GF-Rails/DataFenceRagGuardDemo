@@ -11,7 +11,7 @@ Implements `IRagGuardEvaluator`. Deterministic, in-process, stateless and thread
 | Constructor | Parameters | Description |
 |---|---|---|
 | `RagGuard()` | none | Creates a guard with default options. |
-| `RagGuard(...)` | `RagGuardOptions options`, `IRagAuditLog? auditLog = null`, `IEnumerable<IChunkInspector>? inspectors = null`, `IEnumerable<IChunkPolicy>? policies = null` | Creates a guard with your settings and optional hooks. |
+| `RagGuard(...)` | `RagGuardOptions options`, `IAuditLog? auditLog = null`, `IEnumerable<IChunkInspector>? inspectors = null`, `IEnumerable<IChunkPolicy>? policies = null` | Creates a guard with your settings and optional hooks. |
 
 ### Properties
 
@@ -23,8 +23,8 @@ Implements `IRagGuardEvaluator`. Deterministic, in-process, stateless and thread
 
 | Method | Parameters | Return Type | Throws | Description |
 |---|---|---|---|---|
-| `Evaluate` | `IEnumerable<DocumentChunk> chunks`, `ClaimsPrincipal user` | `RagEvaluationResult` | `ArgumentNullException`, `InvalidOperationException` (an audit log, inspector or policy is registered; use `EvaluateAsync`), `RagGuardSecurityException` (only with `QuarantineAndThrow`) | Runs the pipeline for one caller on the calling thread. Same result as `EvaluateAsync`. |
-| `EvaluateAsync` | `IEnumerable<DocumentChunk> chunks`, `ClaimsPrincipal user`, `CancellationToken cancellationToken = default` | `ValueTask<RagEvaluationResult>` | `ArgumentNullException`, `OperationCanceledException` (caller cancelled), `RagGuardSecurityException` (only with `QuarantineAndThrow`) | Runs the pipeline for one caller. Failing chunks are returned in `BlockedChunks`. A timeout (SYS001) or an unexpected error (SYS002) blocks every chunk. Required when an audit log, inspector or policy is registered. |
+| `Evaluate` | `IEnumerable<DocumentChunk> chunks`, `ClaimsPrincipal user` | `RagEvaluationResult` | `ArgumentNullException`, `InvalidOperationException` (an inspector or policy is registered; use `EvaluateAsync`), `RagGuardSecurityException` (only with `QuarantineAndThrow`) | Runs the pipeline for one caller on the calling thread. Same result as `EvaluateAsync`. |
+| `EvaluateAsync` | `IEnumerable<DocumentChunk> chunks`, `ClaimsPrincipal user`, `CancellationToken cancellationToken = default` | `ValueTask<RagEvaluationResult>` | `ArgumentNullException`, `OperationCanceledException` (caller cancelled), `RagGuardSecurityException` (only with `QuarantineAndThrow`) | Runs the pipeline for one caller. Failing chunks are returned in `BlockedChunks`. A timeout (SYS001) or an unexpected error (SYS002) blocks every chunk. Required when an inspector or policy is registered. |
 
 ## IRagGuardEvaluator
 
@@ -35,19 +35,21 @@ Implements `IRagGuardEvaluator`. Deterministic, in-process, stateless and thread
 
 ## DocumentChunk
 
-`record DocumentChunk(string ChunkId, string SourceUri, string Content, double RelevanceScore = 1.0)`. `ToString()` never prints the content.
+`DocumentChunk` is the RagGuard object for one chunk returned by your search. A chunk is a piece of a document, created when the document was broken up for searching, and returned because it relates to the user's question. RagGuard cannot read your search tool's own chunk type. You create one `DocumentChunk` for each returned chunk and copy the id, source, text, tenant and classification onto it. RagGuard works only on these in-memory objects. It never reads files, databases or search indexes.
+
+`record DocumentChunk(
 
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `ChunkId` | `string` | required | Your identifier for the chunk. |
-| `SourceUri` | `string` | required | Where the chunk came from. Compared with `AllowedSourcePrefixes`. |
+| `Source` | `string` | required | A label for where the chunk came from, for example a file name. RagGuard never opens it. Compared with `AllowedSourcePrefixes` and written to the audit log. |
 | `Content` | `string` | required | The chunk text. |
 | `RelevanceScore` | `double` | `1.0` | The retriever's score. Below `MinimumRelevanceScore` the chunk is dropped (SRC002). |
-| `TenantId` | `string?` | `null` | The owning tenant. Missing fails closed (ACC004) unless that switch is turned off. |
-| `Classification` | `DataClassification?` | `null` | The sensitivity label. Missing fails closed (ACC004) unless that switch is turned off. |
+| `TenantId` | `string?` | `null` | The owning tenant, a string chosen by your system. Must equal the caller's `TenantId` claim exactly, including case (ACC001). Missing fails closed (ACC004) unless that switch is turned off. |
+| `Classification` | `DataClassification?` | `null` | The sensitivity label. Blocked (ACC003) when above the caller's ceiling. Missing fails closed (ACC004) unless that switch is turned off. |
 | `ExpiresAt` | `DateTimeOffset?` | `null` | When the chunk stops being valid. Null means it does not expire. |
 | `OwnerId` | `string?` | `null` | The owner of the source document. For your own policies. |
-| `RequiredRoles` | `IReadOnlyList<string>` | empty | The caller must hold at least one. Empty means no role is required. |
+| `RequiredRoles` | `IReadOnlyList<string>` | empty | The caller must hold at least one. Role names are chosen by you, and case is ignored. Empty means no role is required. |
 | `TrustScore` | `double?` | `null` | A trust score from your ingestion pipeline. |
 | `Metadata` | `IReadOnlyDictionary<string, string>` | empty | Extra values for your own policies. |
 
@@ -56,7 +58,7 @@ Implements `IRagGuardEvaluator`. Deterministic, in-process, stateless and thread
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `ApprovedChunks` | `IReadOnlyList<ApprovedChunk>` | none | Chunks that passed every stage, in sanitized form. |
-| `BlockedChunks` | `IReadOnlyList<BlockedChunkRecord>` | none | Chunks that were removed. |
+| `BlockedChunks` | `IReadOnlyList<BlockedChunk>` | none | Chunks that were removed. |
 | `Findings` | `IReadOnlyList<RagFinding>` | none | Every rule match. |
 | `EvaluationDuration` | `TimeSpan` | none | How long the evaluation took. |
 
@@ -65,17 +67,17 @@ Implements `IRagGuardEvaluator`. Deterministic, in-process, stateless and thread
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `ChunkId` | `string` | none | The chunk identifier. |
-| `SourceUri` | `string` | none | The chunk source. |
+| `Source` | `string` | none | The chunk source. |
 | `Content` | `string` | none | The sanitized text. The original text is never kept. |
 | `RelevanceScore` | `double` | none | The score passed in. |
 | `WasRedacted` | `bool` | none | True when text was removed or replaced. |
 
-## BlockedChunkRecord
+## BlockedChunk
 
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `ChunkId` | `string` | none | The chunk identifier. |
-| `SourceUri` | `string` | none | The chunk source. |
+| `Source` | `string` | none | The chunk source. |
 | `RuleIds` | `IReadOnlyList<string>` | none | The rule codes that removed the chunk. |
 | `Reason` | `string` | none | A short reason. It never carries the chunk text. |
 
@@ -95,16 +97,17 @@ Implements `IRagGuardEvaluator`. Deterministic, in-process, stateless and thread
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `FailClosedOnMissingMetadata` | `bool` | `true` | Drop a chunk that lacks tenant or classification (ACC004). |
-| `TenantClaimType` | `string` | `tenant_id` | The caller claim that holds the tenant id. |
+| `TenantClaimType` | `string` | `TenantId` (`RagGuardClaims.TenantId`) | The caller claim that holds the tenant id. A caller without it has an empty tenant, so every labeled chunk is blocked (ACC001). |
 | `RoleClaimType` | `string` | `ClaimTypes.Role` | The caller claim type that holds roles. |
-| `ClassificationClaimType` | `string` | `classification` | The caller claim that holds the highest classification the caller may see. |
-| `DefaultMaximumClassification` | `DataClassification` | `Internal` | The ceiling used when the caller has no classification claim. |
-| `AllowedSourcePrefixes` | `IList<string>` | empty | Allowed source URI prefixes. Empty means every source is allowed. |
+| `ClassificationClaimType` | `string` | `Classification` (`RagGuardClaims.Classification`) | The caller claim that holds the highest classification the caller may see, as a `DataClassification` name. Case is ignored. |
+| `DefaultMaximumClassification` | `DataClassification` | `Internal` | The ceiling used when the caller has no classification claim, or its value is not a `DataClassification` name. |
+| `AllowedSourcePrefixes` | `IList<string>` | empty | Allowed `Source` prefixes, for example `policies/`. Matching is by text prefix and ignores case. Empty means every source is allowed. |
 | `MinimumRelevanceScore` | `double` | `0` | Chunks below this relevance are dropped (SRC002). |
 | `MinimumTrustScore` | `double` | `0` | Chunks below this trust, or without a trust score when this is above 0, are dropped (SRC002). |
 | `OnPromptInjection` | `InjectionAction` | `BlockChunk` | What happens when a known injection pattern is found. |
 | `PiiRedactionMode` | `RedactionMode` | `TokenReplace` | How sensitive data is redacted. |
 | `EvaluationTimeout` | `TimeSpan` | 2 seconds | How long one evaluation may run before it fails closed (SYS001). |
+| `OnAuditError` | `Action<Exception>?` | `null` | Called when the audit log throws. The result is never changed. |
 
 | Method | Parameters | Return Type | Throws | Description |
 |---|---|---|---|---|
@@ -123,27 +126,27 @@ Implements `IRagGuardEvaluator`. Deterministic, in-process, stateless and thread
 | `DataClassification` | `Public`, `Internal`, `Confidential`, `Restricted` |
 | `RuleSeverity` | `Info`, `Low`, `Medium`, `High`, `Critical` |
 | `ChunkOutcome` | `Allowed`, `Blocked`, `Redacted` |
-| `RagAuditEventType` | `Unknown`, `ChunkAllowed`, `ChunkRedacted`, `ChunkBlocked`, `BatchCompleted`, `EvaluationFailed` |
+| `AuditEventType` | `Unknown`, `ChunkAllowed`, `ChunkRedacted`, `ChunkBlocked`, `BatchCompleted`, `EvaluationFailed` |
 
 ## Extension points
 
 | Interface | Method | Return Type | Description |
 |---|---|---|---|
-| `IChunkPolicy` | `EvaluateAsync(DocumentChunk chunk, ClaimsPrincipal user, CancellationToken cancellationToken)` | `ValueTask<PolicyDecision>` | A custom access rule. It runs after the built-in access rules. A denial drops the chunk with ACC005. |
-| `IChunkInspector` | `InspectAsync(DocumentChunk chunk, CancellationToken cancellationToken)` | `ValueTask<IReadOnlyList<RagFinding>>` | An optional extra check, for example your own semantic detector. It receives the sanitized text. A finding with outcome `Blocked` drops the chunk. |
-| `IRagAuditLog` | `WriteAsync(RagAuditEvent auditEvent, CancellationToken cancellationToken)` | `Task` | Your audit destination. An exception thrown here never changes a result. |
+| `IChunkPolicy` | `Evaluate(DocumentChunk chunk, ClaimsPrincipal user)`, `EvaluateAsync(DocumentChunk chunk, ClaimsPrincipal user, CancellationToken cancellationToken)` | `PolicyDecision`, `ValueTask<PolicyDecision>` | A custom access rule. It runs after the built-in access rules. A denial drops the chunk with ACC005. Implement `Evaluate` for a quick check; `EvaluateAsync` calls it unless you override it. Implement only `EvaluateAsync` for a check that has to wait; the guard's `Evaluate` then throws `InvalidOperationException`, so use `EvaluateAsync`. |
+| `IChunkInspector` | `Inspect(DocumentChunk chunk)`, `InspectAsync(DocumentChunk chunk, CancellationToken cancellationToken)` | `IReadOnlyList<RagFinding>`, `ValueTask<IReadOnlyList<RagFinding>>` | An optional extra check, for example your own semantic detector. It receives the sanitized text. A finding with outcome `Blocked` drops the chunk. Implement `Inspect` for a quick check; `InspectAsync` calls it unless you override it. Implement only `InspectAsync` for a check that has to wait; the guard's `Evaluate` then throws `InvalidOperationException`. |
+| `IAuditLog` | `Write(AuditEvent auditEvent)`, `WriteAsync(AuditEvent auditEvent, CancellationToken cancellationToken = default)` | `void`, `ValueTask` | Your audit destination. Implement `Write`. `WriteAsync` calls `Write` unless you override it. An exception thrown here never changes a result; it is passed to `OnAuditError` if set. |
 
 `PolicyDecision` has `Allowed` (`bool`), `Reason` (`string?`), `PolicyDecision.Allow` and `PolicyDecision.Deny(string reason)`.
 
-## RagAuditEvent
+## AuditEvent
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `Type` | `RagAuditEventType` | none | The kind of event. |
+| `Type` | `AuditEventType` | none | The kind of event. |
 | `TenantId` | `string` | none | The caller's tenant, or empty. |
 | `CallerId` | `string` | none | The caller's name, or `anonymous`. |
 | `ChunkId` | `string?` | none | The chunk, or null for a batch event. |
-| `SourceUri` | `string?` | none | The chunk source. |
+| `Source` | `string?` | none | The chunk source. |
 | `Outcome` | `ChunkOutcome?` | none | The outcome for the chunk. |
 | `Findings` | `IReadOnlyList<RagFinding>` | none | The rule matches. Never text or matched values. |
 | `CorrelationId` | `string` | none | The same value for all events of one evaluation. |
@@ -181,6 +184,6 @@ Thrown only when `OnPromptInjection` is `QuarantineAndThrow` and a pattern is fo
 | `AddRagGuard` | `IServiceCollection services` | `IServiceCollection` | `ArgumentNullException` | Registers one `RagGuard` for the application. |
 | `AddRagGuard` | `IServiceCollection services`, `Action<RagGuardOptions>? configure` | `IServiceCollection` | `ArgumentNullException` | Same, and runs `configure` once when the options are first requested. |
 
-Registered `IRagAuditLog`, `IChunkInspector` and `IChunkPolicy` services are passed to the guard.
+Registered `IAuditLog`, `IChunkInspector` and `IChunkPolicy` services are passed to the guard.
 
 Copyright (c) 2026 DataFenceComponents. All rights reserved.

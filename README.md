@@ -17,24 +17,92 @@ using DataFence.RagGuard;
 
 var guard = new RagGuard();
 
-var chunks = new[]
-{
-	new DocumentChunk("c1", "https://wiki/returns", "Items can be returned within 30 days.")
-		{ TenantId = "acme", Classification = DataClassification.Internal },
-	new DocumentChunk("c2", "https://wiki/hr", "Employee SSN 123-45-6789 is on file.")
-		{ TenantId = "acme", Classification = DataClassification.Internal }
-};
+var chunk1 = new DocumentChunk("c1", "returns-policy.pdf", "Items can be returned within 30 days.");
+chunk1.TenantId = "acme";
+chunk1.Classification = DataClassification.Internal;
 
-ClaimsPrincipal user = /* the signed-in user, with a tenant_id claim */;
+var chunk2 = new DocumentChunk("c2", "hr-handbook.pdf", "Employee SSN 123-45-6789 is on file.");
+chunk2.TenantId = "acme";
+chunk2.Classification = DataClassification.Internal;
+
+var chunks = new List<DocumentChunk>();
+chunks.Add(chunk1);
+chunks.Add(chunk2);
+
+ClaimsPrincipal user = /* the signed-in user, with a TenantId claim */;
 RagEvaluationResult result = guard.Evaluate(chunks, user);
 
-foreach (ApprovedChunk chunk in result.ApprovedChunks)
+foreach (ApprovedChunk approved in result.ApprovedChunks)
 {
-	// chunk.Content is the sanitized text. Put only this into the prompt.
+	// approved.Content is the sanitized text. Put only this into the prompt.
 }
 ```
 
-`Evaluate` runs on the calling thread and needs no `async`. It throws `InvalidOperationException` when an audit log, inspector or policy is registered, because those are asynchronous. In that case, or in a web server, use `await guard.EvaluateAsync(chunks, user)`. Both methods give the same result.
+## What is a chunk?
+
+A document is broken into chunks. Before an AI assistant can search your documents, each document (a PDF, a web page, a policy file) is cut into smaller pieces. Each piece is a **chunk**: a few sentences or paragraphs of the document's text. Your system does this ahead of time, or a service you use does it for you, and the chunks are stored in a search index or vector database.
+
+When a user asks a question, your search returns the stored chunks that relate to that question. It returns existing chunks. It does not create new ones. The assistant is given the question plus those chunks and writes its answer from them, so anything in a returned chunk can end up in the answer.
+
+That is what RagGuard checks. A returned chunk can belong to another customer, be marked confidential, hide an instruction aimed at the AI, or contain personal data.
+
+Your chunk and `DocumentChunk` are two different objects:
+
+| Term | What it is | Who defines it |
+|---|---|---|
+| Chunk | A piece of a document, as your search tool stores and returns it. The type and field names depend on your search tool. | You and your search tool |
+| `DocumentChunk` | RagGuard's own object. It holds the text of one chunk and the labels RagGuard needs to decide on it. | RagGuard |
+
+RagGuard cannot read your search tool's chunk type. For every chunk your search returns, you create one `DocumentChunk` and copy these values onto it:
+
+| Copy this | Into this `DocumentChunk` value |
+|---|---|
+| The chunk's id | `ChunkId` |
+| Where the document came from, such as `returns-policy.pdf`. RagGuard never opens it. | `Source` |
+| The chunk's text | `Content` |
+| The tenant stored with the document when it was added | `TenantId` |
+| The sensitivity label stored with the document when it was added | `Classification` |
+
+## How the pieces connect
+
+RagGuard does not search, open or download documents. Your application does that, and RagGuard checks what comes back.
+
+1. **Ingestion (once):** your pipeline splits documents into chunks and stores each chunk with its labels: source, tenant, classification and roles.
+2. **Retrieval (every question):** your search returns the best matching chunks with their stored labels.
+3. **Mapping:** you create one `DocumentChunk` for each chunk returned. RagGuard has no connectors, so this is a few lines in your code.
+4. **RagGuard:** `Evaluate(chunks, user)` returns the chunks this user may see, sanitized.
+5. **Prompt:** you put `result.ApprovedChunks` into the prompt.
+
+Example of step 3. The names `hits` and `hit` depend on your search library:
+
+```csharp
+var chunks = new List<DocumentChunk>();
+foreach (var hit in hits)
+{
+	var chunk = new DocumentChunk(hit.Id, hit.FileName, hit.Text);
+	chunk.TenantId = hit.Tenant;
+	chunk.Classification = hit.Classification;
+	chunks.Add(chunk);
+}
+```
+
+**The source** is only a label for where the text came from, for example a file name. RagGuard never opens it. It is compared with `AllowedSourcePrefixes` and written to the audit log.
+
+**The user** is a standard .NET `ClaimsPrincipal`: a list of facts (claims) about the person asking the question. It is not an operating system account and it does not log anyone in. RagGuard does not require the user to be signed in. It reads only these claims:
+
+| Claim | Constant | Compared with |
+|---|---|---|
+| `TenantId` | `RagGuardClaims.TenantId` | `DocumentChunk.TenantId`. The values must match exactly, including upper and lower case (ACC001). |
+| `Classification` | `RagGuardClaims.Classification` | The highest level the user may see, as a `DataClassification` name such as `Confidential`. Case is ignored. A missing or unreadable value uses `DefaultMaximumClassification`, which is `Internal` (ACC003). |
+| Role (`ClaimTypes.Role`) | none | `DocumentChunk.RequiredRoles`. The user needs at least one. Case is ignored (ACC002). |
+
+The tenant is the owner of the data, such as one customer company. The value is a string chosen by your system, and the same string must be used on the chunks and on the user.
+
+**Set `TenantId` and `Classification` on every chunk.** A chunk without them is blocked with ACC004, so a first test with unlabeled chunks shows everything blocked.
+
+**Blocked text is never kept.** `BlockedChunks` hold the chunk ID and the rule codes only, because the text can itself be sensitive. Use the chunk ID to find the original in your own document store.
+
+`Evaluate` runs on the calling thread and needs no `async`.
 
 ## Dependency injection
 
@@ -42,7 +110,7 @@ foreach (ApprovedChunk chunk in result.ApprovedChunks)
 services.AddRagGuard(options => options.OnPromptInjection = InjectionAction.StripSpan);
 ```
 
-Ask for `IRagGuardEvaluator` where you need it. A registered `IRagAuditLog`, `IChunkPolicy` or `IChunkInspector` is used automatically.
+Ask for `IRagGuardEvaluator` where you need it. A registered `IAuditLog`, `IChunkPolicy` or `IChunkInspector` is used automatically.
 
 ## Pipeline
 
@@ -52,7 +120,7 @@ The stages always run in this order. A chunk that is dropped by a stage never re
 2. **Access (ACC)**: tenant, roles, classification ceiling, your own policies.
 3. **Injection (INJ)**: known patterns and obfuscation. INJ008 (an instruction split across neighbouring chunks) scans only chunks that passed SRC and ACC.
 4. **Sensitive data (SEN)**: PII and secrets are redacted.
-5. **Your inspectors**: optional `IChunkInspector` checks, run on the sanitized text.
+5. **Your inspectors**: optional `IChunkInspector` checks, run on the sanitized text. Policies and inspectors have a synchronous method (quick checks, used by `Evaluate`) and an asynchronous method (checks that wait for a database or service, used by `EvaluateAsync`).
 6. **Audit**: one event per chunk and one per batch.
 
 `ApprovedChunk` carries the sanitized text only. The original text is never kept. Findings and audit events carry rule codes and positions, never chunk text or matched values.
@@ -82,7 +150,7 @@ Released codes are never reused or renumbered. Severity only labels the event. Y
 | INJ007 | Injection | Low | Delimiters that imitate prompt structure. |
 | INJ008 | Injection | High | An instruction split across adjacent approved chunks. |
 | SEN001 | Sensitive data | High | A social security number. |
-| SEN002 | Sensitive data | High | A payment card number that passes the Luhn check. |
+| SEN002 | Sensitive data | High | A payment card number. |
 | SEN003 | Sensitive data | Low | An email address. |
 | SEN004 | Sensitive data | Low | A phone number. |
 | SEN005 | Sensitive data | Medium | A date of birth. |
@@ -108,7 +176,7 @@ Released codes are never reused or renumbered. Severity only labels the event. Y
 - It does not detect semantic attacks, unless you plug in your own `IChunkInspector`.
 - It does not scan documents at ingestion time. It evaluates chunks after retrieval.
 - It does not check that the model's answer is grounded in the chunks.
-- It does not provide tamper-evident auditing. `IRagAuditLog` is the hook for your own store.
+- It does not provide tamper-evident auditing. `IAuditLog` is the hook for your own store.
 
 ## Documentation
 
@@ -116,3 +184,5 @@ Released codes are never reused or renumbered. Severity only labels the event. Y
 - [Architecture](docs/ARCHITECTURE.md)
 
 Copyright (c) 2026 DataFenceComponents. All rights reserved.
+
+Release version: 1.0.2

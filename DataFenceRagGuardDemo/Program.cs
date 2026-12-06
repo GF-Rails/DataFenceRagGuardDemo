@@ -19,16 +19,16 @@ namespace Demo
                 Console.WriteLine("[Version] " + DataFenceInfo.Description);
                 Console.WriteLine("=========================================================");
                 Console.WriteLine("1. Quick Start (check retrieved chunks before they go into the prompt)");
-                Console.WriteLine("2. Access control (tenant, roles, classification)");
-                Console.WriteLine("3. Source and freshness (allowed sources, expiry, minimum score)");
-                Console.WriteLine("4. Injection (known patterns and what to do about them)");
-                Console.WriteLine("5. Redaction (PII and secrets removed from the text)");
+                Console.WriteLine("2. Prompt injection (known patterns and what to do about them)");
+                Console.WriteLine("3. Sensitive data (PII and secrets removed from the text)");
+                Console.WriteLine("4. Source and freshness (allowed sources, expiry, minimum relevance and trust score)");
+                Console.WriteLine("5. Access control (tenant, roles, classification)");
                 Console.WriteLine("6. Audit (every decision sent to your audit log)");
                 Console.WriteLine();
                 Console.WriteLine("Advanced");
-                Console.WriteLine("7. Your own policy and inspector");
+                Console.WriteLine("7. Your own policy and inspector (your own checks, run by Evaluate)");
                 Console.WriteLine("8. Dependency injection");
-                Console.WriteLine("9. Async version for web servers (EvaluateAsync, needed with async hooks)");
+                Console.WriteLine("9. Async version for web servers (EvaluateAsync, for checks that wait)");
                 Console.WriteLine("10. Manage License");
                 Console.WriteLine("11. Exit");
                 Console.Write("Select an option: ");
@@ -40,13 +40,13 @@ namespace Demo
                     switch (choice)
                     {
                         case "1": QuickStartDemo.StartDemo(); break;
-                        case "2": AccessControlDemo.StartDemo(); break;
-                        case "3": SourceAndFreshnessDemo.StartDemo(); break;
-                        case "4": InjectionDemo.StartDemo(); break;
-                        case "5": RedactionDemo.StartDemo(); break;
-                        case "6": await AuditDemo.StartDemo(); break;
-                        case "7": await YourOwnPolicyDemo.StartDemo(); break;
-                        case "8": await DependencyInjectionDemo.StartDemo(); break;
+                        case "2": PromptInjectionDemo.StartDemo(); break;
+                        case "3": SensitiveDataDemo.StartDemo(); break;
+                        case "4": SourceAndFreshnessDemo.StartDemo(); break;
+                        case "5": AccessControlDemo.StartDemo(); break;
+                        case "6": AuditDemo.StartDemo(); break;
+                        case "7": YourOwnPolicyDemo.StartDemo(); break;
+                        case "8": DependencyInjectionDemo.StartDemo(); break;
                         case "9": await AsyncDemo.StartDemo(); break;
                         case "10": ManageLicense(); break;
                         case "11": return;
