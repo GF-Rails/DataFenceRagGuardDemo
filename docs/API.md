@@ -2,6 +2,10 @@
 
 Namespace `DataFence.RagGuard`. Dependency injection helpers are in `DataFence.RagGuard.DependencyInjection`.
 
+## Options are fixed at construction
+
+RagGuard copies its options when you create it, and validates them at that point. Changing the options object afterwards has no effect on a component that already exists, and no error or warning is raised. This is deliberate: a setting can never change while an async call is running. To apply a change, create a new RagGuard from the changed options (with dependency injection, change the configuration before the container builds the component). Per-request data is not part of the options and is unaffected.
+
 ## RagGuard
 
 Implements `IRagGuardEvaluator`. Deterministic, in-process, stateless and thread-safe.
@@ -11,13 +15,13 @@ Implements `IRagGuardEvaluator`. Deterministic, in-process, stateless and thread
 | Constructor | Parameters | Description |
 |---|---|---|
 | `RagGuard()` | none | Creates a guard with default options. |
-| `RagGuard(...)` | `RagGuardOptions options`, `IAuditLog? auditLog = null`, `IEnumerable<IChunkInspector>? inspectors = null`, `IEnumerable<IChunkPolicy>? policies = null` | Creates a guard with your settings and optional hooks. |
+| `RagGuard(...)` | `RagGuardOptions options`, `IAuditLog? auditLog = null`, `IEnumerable<IChunkInspector>? inspectors = null`, `IEnumerable<IChunkPolicy>? policies = null` | Creates a guard with your settings and optional hooks. The guard keeps its own copy of the options, so later changes to the options object do not affect it. |
 
 ### Properties
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `Options` | `RagGuardOptions` | the options passed in | The settings in use. |
+| `Options` | `RagGuardOptions` | a copy of the options passed in | The settings in use. Changing this copy does not affect the guard. |
 
 ### Methods
 

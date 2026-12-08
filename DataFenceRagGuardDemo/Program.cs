@@ -1,8 +1,7 @@
 // DataFenceComponents Copyright (c) 2026 All rights reserved.
 using DataFence.RagGuard;
 using Demo.Tests;
-// SWITCHING
-// shows which runtime is running.
+
 namespace Demo
 {
     class Program
@@ -27,7 +26,7 @@ namespace Demo
                 Console.WriteLine();
                 Console.WriteLine("Advanced");
                 Console.WriteLine("7. Your own policy and inspector (your own checks, run by Evaluate)");
-                Console.WriteLine("8. Dependency injection");
+                Console.WriteLine("8. Dependency injection (Set up once, then ask for it where needed");
                 Console.WriteLine("9. Async version for web servers (EvaluateAsync, for checks that wait)");
                 Console.WriteLine("10. Manage License");
                 Console.WriteLine("11. Exit");

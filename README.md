@@ -38,6 +38,10 @@ foreach (ApprovedChunk approved in result.ApprovedChunks)
 }
 ```
 
+## Options are fixed at construction
+
+RagGuard copies its options when you create it, and validates them at that point. Changing the options object afterwards has no effect on a component that already exists, and no error or warning is raised. This is deliberate: a setting can never change while an async call is running. To apply a change, create a new RagGuard from the changed options (with dependency injection, change the configuration before the container builds the component). Per-request data is not part of the options and is unaffected.
+
 ## What is a chunk?
 
 A document is broken into chunks. Before an AI assistant can search your documents, each document (a PDF, a web page, a policy file) is cut into smaller pieces. Each piece is a **chunk**: a few sentences or paragraphs of the document's text. Your system does this ahead of time, or a service you use does it for you, and the chunks are stored in a search index or vector database.
@@ -185,4 +189,4 @@ Released codes are never reused or renumbered. Severity only labels the event. Y
 
 Copyright (c) 2026 DataFenceComponents. All rights reserved.
 
-Release version: 1.0.2
+Release version: 1.0.5
