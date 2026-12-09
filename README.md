@@ -116,6 +116,19 @@ services.AddRagGuard(options => options.OnPromptInjection = InjectionAction.Stri
 
 Ask for `IRagGuardEvaluator` where you need it. A registered `IAuditLog`, `IChunkPolicy` or `IChunkInspector` is used automatically.
 
+## Users and audit
+
+The signed-in user is a standard `ClaimsPrincipal`. In a web application pass `HttpContext.User` directly. When your application has no `ClaimsPrincipal` yet, create one:
+
+```csharp
+var user = DataFenceUser.Create("ann", tenantId: "acme", roles: new[] { "Support" });
+```
+
+`DataFenceUser.Create` returns an anonymous principal when the user id is blank. It does not store or register users.
+
+Audit events carry the component name, a correlation id shared by one evaluation, and the caller id. The caller id is written as a hash by default, so a log never holds the plain user id. `AuditCallerId.Format` gives the same value for every DataFence component.
+
+`TamperEvidentFileAuditLog` is an optional audit log that writes a hash chain to a file, optionally encrypted with a 32-byte key. `TamperEvidentFileAuditLog.Verify` detects an edited or deleted line. It is tamper-evident, not immutable, and it reduces risk.
 ## Pipeline
 
 The stages always run in this order. A chunk that is dropped by a stage never reaches a later stage.
@@ -189,4 +202,4 @@ Released codes are never reused or renumbered. Severity only labels the event. Y
 
 Copyright (c) 2026 DataFenceComponents. All rights reserved.
 
-Release version: 1.0.5
+Release version: 1.0.6

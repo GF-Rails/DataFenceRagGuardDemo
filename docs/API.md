@@ -146,9 +146,10 @@ Implements `IRagGuardEvaluator`. Deterministic, in-process, stateless and thread
 
 | Property | Type | Default | Description |
 |---|---|---|---|
+| `Component` | `string` | empty | The DataFence component that wrote the event, for example `RagGuard`. |
 | `Type` | `AuditEventType` | none | The kind of event. |
 | `TenantId` | `string` | none | The caller's tenant, or empty. |
-| `CallerId` | `string` | none | The caller's name, or `anonymous`. |
+| `CallerId` | `string` | none | The signed-in user as a lowercase hexadecimal hash by default (`AuditCallerIdMode.Hashed`), the plain name in `Raw` mode, or `anonymous`. |
 | `ChunkId` | `string?` | none | The chunk, or null for a batch event. |
 | `Source` | `string?` | none | The chunk source. |
 | `Outcome` | `ChunkOutcome?` | none | The outcome for the chunk. |
@@ -158,6 +159,40 @@ Implements `IRagGuardEvaluator`. Deterministic, in-process, stateless and thread
 | `Duration` | `TimeSpan` | none | Time since the evaluation started. |
 | `Message` | `string?` | `null` | A short note. |
 
+## DataFenceUser and DataFenceClaims
+
+The shared user helper. It builds a `ClaimsPrincipal` for applications that do not have one yet. It does not store or register users. When your application already has a signed-in user, pass `HttpContext.User` directly.
+
+| Method | Parameters | Return Type | Throws | Description |
+|---|---|---|---|---|
+| `DataFenceUser.Create` | `string? userId`, `string? tenantId`, `IEnumerable<string>? roles` | `ClaimsPrincipal` | none | Returns an anonymous principal when `userId` is null or blank. Otherwise returns an authenticated principal with the name, the name identifier, the optional `TenantId` claim and one role claim per role. |
+
+| Constant | Value | Description |
+|---|---|---|
+| `DataFenceClaims.TenantId` | `TenantId` | The claim type that holds the tenant. |
+
+## AuditCallerId and AuditCallerIdMode
+
+| Method | Parameters | Return Type | Throws | Description |
+|---|---|---|---|---|
+| `AuditCallerId.Format` | `string callerId`, `AuditCallerIdMode mode`, `string? key` | `string` | none | Returns the caller id as written to audit events. `Raw` returns it unchanged. `Hashed` returns lowercase hexadecimal: HMAC-SHA256 with the key, or SHA-256 when no key is given. |
+
+| Value | Description |
+|---|---|
+| `Hashed` | The caller id is replaced by a hash. This is the default. |
+| `Raw` | The caller id is written as it is. |
+
+## TamperEvidentFileAuditLog
+
+An optional `IAuditLog` that writes events to a file as a hash chain, so that an edited or deleted line can be detected. It is tamper-evident, not immutable or tamper-proof, and it reduces risk. Each line holds a sequence number, the previous hash and its own SHA-256 hash. An optional 32-byte key encrypts every line with AES-GCM.
+
+| Method | Parameters | Return Type | Throws | Description |
+|---|---|---|---|---|
+| `TamperEvidentFileAuditLog` (constructor) | `string filePath`, `byte[]? encryptionKey` | none | `ArgumentException` when the path is blank or the key is not 32 bytes; `InvalidOperationException` when an existing file cannot be read | Opens the file and continues the existing chain. |
+| `Write` | `AuditEvent auditEvent` | `void` | `ArgumentNullException` | Appends one event to the chain. |
+| `Verify` (static) | `string filePath`, `byte[]? encryptionKey` | `bool` | none | Returns `true` when the whole chain is intact. Returns `false` when the file is missing, damaged or edited, or the key is wrong. |
+
+Events never carry chunk text or matched values, so neither does the file.
 ## RagGuardSecurityException
 
 Thrown only when `OnPromptInjection` is `QuarantineAndThrow` and a pattern is found.

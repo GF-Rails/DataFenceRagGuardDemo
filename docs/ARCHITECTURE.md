@@ -72,9 +72,9 @@ Card numbers are reported only when they pass the Luhn check.
 
 ## Audit
 
-`IAuditLog` is the only audit contract (`NullAuditLog` and `DelegateAuditLog` are provided). RagGuard does not chain or sign events. Send them to an append-only store, or to a tamper-evident logger of your choice.
+`IAuditLog` is the only audit contract (`NullAuditLog`, `DelegateAuditLog` and `TamperEvidentFileAuditLog` are provided). `TamperEvidentFileAuditLog` is optional. It writes a hash chain, optionally encrypted, so that an edited or deleted line can be detected. It is tamper-evident, not immutable, and it reduces risk. You can also send events to an append-only store of your own.
 
-Events contain the tenant, caller, chunk id, source, outcome, rule findings, a correlation id shared by one evaluation, a timestamp and a duration. They never contain chunk text or matched values.
+Events contain the component name, the tenant, the caller (a hash of the user id by default, or the plain name when you choose Raw mode), the chunk id, source, outcome, rule findings, a correlation id shared by one evaluation, a timestamp and a duration. They never contain chunk text or matched values.
 
 ## Extension points
 

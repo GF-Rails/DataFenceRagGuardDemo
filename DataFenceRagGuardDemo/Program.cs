@@ -22,14 +22,15 @@ namespace Demo
                 Console.WriteLine("3. Sensitive data (PII and secrets removed from the text)");
                 Console.WriteLine("4. Source and freshness (allowed sources, expiry, minimum relevance and trust score)");
                 Console.WriteLine("5. Access control (tenant, roles, classification)");
-                Console.WriteLine("6. Audit (every decision sent to your audit log)");
+                Console.WriteLine("6. Users (who is asking: signed-in, tenant, roles, anonymous)");
+                Console.WriteLine("7. Audit (every decision sent to your audit log)");
                 Console.WriteLine();
                 Console.WriteLine("Advanced");
-                Console.WriteLine("7. Your own policy and inspector (your own checks, run by Evaluate)");
-                Console.WriteLine("8. Dependency injection (Set up once, then ask for it where needed");
-                Console.WriteLine("9. Async version for web servers (EvaluateAsync, for checks that wait)");
-                Console.WriteLine("10. Manage License");
-                Console.WriteLine("11. Exit");
+                Console.WriteLine("8. Your own policy and inspector (your own checks, run by Evaluate)");
+                Console.WriteLine("9. Dependency injection (Set up once, then ask for it where needed");
+                Console.WriteLine("10. Async version for web servers (EvaluateAsync, for checks that wait)");
+                Console.WriteLine("11. Manage License");
+                Console.WriteLine("12. Exit");
                 Console.Write("Select an option: ");
                 string? choice = Console.ReadLine()?.Trim('\uFEFF', ' ', '\t');
                 Console.WriteLine();
@@ -43,12 +44,13 @@ namespace Demo
                         case "3": SensitiveDataDemo.StartDemo(); break;
                         case "4": SourceAndFreshnessDemo.StartDemo(); break;
                         case "5": AccessControlDemo.StartDemo(); break;
-                        case "6": AuditDemo.StartDemo(); break;
-                        case "7": YourOwnPolicyDemo.StartDemo(); break;
-                        case "8": DependencyInjectionDemo.StartDemo(); break;
-                        case "9": await AsyncDemo.StartDemo(); break;
-                        case "10": ManageLicense(); break;
-                        case "11": return;
+                        case "6": UsersDemo.StartDemo(); break;
+                        case "7": AuditDemo.StartDemo(); break;
+                        case "8": YourOwnPolicyDemo.StartDemo(); break;
+                        case "9": DependencyInjectionDemo.StartDemo(); break;
+                        case "10": await AsyncDemo.StartDemo(); break;
+                        case "11": ManageLicense(); break;
+                        case "12": return;
                         default: Console.WriteLine("Invalid selection.\n"); break;
                     }
                 }
