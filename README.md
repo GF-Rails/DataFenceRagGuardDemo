@@ -128,7 +128,7 @@ var user = DataFenceUser.Create("ann", tenantId: "acme", roles: new[] { "Support
 
 Audit events carry the component name, a correlation id shared by one evaluation, and the caller id. The caller id is written as a hash by default, so a log never holds the plain user id. `AuditCallerId.Format` gives the same value for every DataFence component.
 
-`TamperEvidentFileAuditLog` is an optional audit log that writes a hash chain to a file, optionally encrypted with a 32-byte key. `TamperEvidentFileAuditLog.Verify` detects an edited or deleted line. It is tamper-evident, not immutable, and it reduces risk.
+`AuditLog` is an audit log that writes events to a file. Give it a path, pass it to `RagGuard`, and read the entries back with `Read`, `Find`, `Get`, `First`, `Last` and `Count`. `Write` adds a note of your own. `AuditLogMode.Append` (the default) adds to an existing file, and `AuditLogMode.Create` starts a new one. With `tamperEvident: true` each line is chained to the previous one, and `Verify` detects an edited, deleted or swapped line. An optional 32-byte key encrypts every line. It is tamper-evident, not immutable, and it reduces risk.
 ## Pipeline
 
 The stages always run in this order. A chunk that is dropped by a stage never reaches a later stage.
@@ -202,4 +202,4 @@ Released codes are never reused or renumbered. Severity only labels the event. Y
 
 Copyright (c) 2026 DataFenceComponents. All rights reserved.
 
-Release version: 1.0.6
+Release version: 1.0.8

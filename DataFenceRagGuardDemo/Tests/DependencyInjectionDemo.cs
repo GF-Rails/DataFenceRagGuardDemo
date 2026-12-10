@@ -58,18 +58,19 @@ namespace Demo.Tests
                 Console.WriteLine($"   Blocked: {blocked.ChunkId}: {blocked.Reason}");
             Console.WriteLine();
 
-            Console.WriteLine("3. (approved) An IAuditLog that you register is used automatically. The [audit] lines come from it.");
-            // API: DocumentChunk, ServiceCollection, IAuditLog, AddRagGuard, IRagGuardEvaluator.Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
-            // Registers your own IAuditLog before AddRagGuard and evaluates a clean chunk.
-            // It is approved, and the [audit] lines show that RagGuard used the registered audit
+            Console.WriteLine("3. (approved) A registered AuditLog is used automatically.");
+            // API: DocumentChunk, ServiceCollection, IAuditLog, AuditLog, AuditLogMode.Create, AuditLog.Read, AddRagGuard, IRagGuardEvaluator.Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // Registers your own AuditLog before AddRagGuard and evaluates a clean chunk.
+            // It is approved, and the log lines show that RagGuard used the registered audit
             // log.
 
             var chunks3 = new[]
             {
                 new DocumentChunk("c1", "shipping-faq.pdf", "Shipping is free.")
             };
+            var log3 = new AuditLog("ragguard-audit-demo.log", AuditLogMode.Create);
             var services3 = new ServiceCollection();
-            services3.AddSingleton<IAuditLog, ConsoleAuditLog>();
+            services3.AddSingleton<IAuditLog>(log3);
             services3.AddRagGuard();
             var provider3 = services3.BuildServiceProvider();
             var evaluator3 = provider3.GetRequiredService<IRagGuardEvaluator>();
@@ -79,6 +80,8 @@ namespace Demo.Tests
                 Console.WriteLine($"   Approved: {approved.ChunkId}: {approved.Content}" + (approved.WasRedacted ? "   (text was changed)" : ""));
             foreach (var blocked in result3.BlockedChunks)
                 Console.WriteLine($"   Blocked: {blocked.ChunkId}: {blocked.Reason}");
+            foreach (var entry in log3.Read())
+                Console.WriteLine($"{entry.Number} {entry.Type} {entry.Message}");
             Console.WriteLine();
 
             Console.WriteLine("4. (blocked) AddRagGuard with no settings. The same injection text now blocks the chunk.");
