@@ -41,7 +41,7 @@ Implements `IRagGuardEvaluator`. Deterministic, in-process, stateless and thread
 
 `DocumentChunk` is the RagGuard object for one chunk returned by your search. A chunk is a piece of a document, created when the document was broken up for searching, and returned because it relates to the user's question. RagGuard cannot read your search tool's own chunk type. You create one `DocumentChunk` for each returned chunk and copy the id, source, text, tenant and classification onto it. RagGuard works only on these in-memory objects. It never reads files, databases or search indexes.
 
-`record DocumentChunk(
+The constructor is `DocumentChunk(string chunkId, string source, string content, double relevanceScore = 1.0)`. The other values are set as properties.
 
 | Property | Type | Default | Description |
 |---|---|---|---|

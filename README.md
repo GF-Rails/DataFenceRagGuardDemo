@@ -128,7 +128,8 @@ var user = DataFenceUser.Create("ann", tenantId: "acme", roles: new[] { "Support
 
 Audit events carry the component name, a correlation id shared by one evaluation, and the caller id. The caller id is written as a hash by default, so a log never holds the plain user id. `AuditCallerId.Format` gives the same value for every DataFence component.
 
-`AuditLog` is an audit log that writes events to a file. Give it a path, pass it to `RagGuard`, and read the entries back with `Read`, `Find`, `Get`, `First`, `Last` and `Count`. `Write` adds a note of your own. `AuditLogMode.Append` (the default) adds to an existing file, and `AuditLogMode.Create` starts a new one. With `tamperEvident: true` each line is chained to the previous one, and `Verify` detects an edited, deleted or swapped line. An optional 32-byte key encrypts every line. It is tamper-evident, not immutable, and it reduces risk.
+It is tamper-evident, not immutable, and it reduces risk.
+
 ## Pipeline
 
 The stages always run in this order. A chunk that is dropped by a stage never reaches a later stage.
@@ -193,7 +194,7 @@ Released codes are never reused or renumbered. Severity only labels the event. Y
 - It does not detect semantic attacks, unless you plug in your own `IChunkInspector`.
 - It does not scan documents at ingestion time. It evaluates chunks after retrieval.
 - It does not check that the model's answer is grounded in the chunks.
-- Its tamper-evident audit log is tamper-evident, not immutable or tamper-proof. `IAuditLog` is the hook for your own store.
+- Its audit log is tamper-evident, not immutable or tamper-proof. `IAuditLog` is the hook for your own store.
 
 ## Documentation
 
