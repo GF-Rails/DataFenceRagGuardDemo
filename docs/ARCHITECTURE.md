@@ -14,7 +14,7 @@ RagGuard runs in your process after retrieval and before the prompt is built. It
 - No LLM, machine learning, database or network code runs during evaluation.
 - Stateless and thread-safe. One `RagGuard` instance can serve every request.
 - Fail closed. A missing label, a timeout or an unexpected error never lets a chunk through.
-`Evaluate` runs the synchronous methods of policies and inspectors and throws `InvalidOperationException` if one has only an asynchronous method. `EvaluateAsync` runs the asynchronous methods, which call the synchronous ones by default. An audit log
+which call the synchronous ones by default. An audit log works with both methods.
 
 ## Pipeline
 

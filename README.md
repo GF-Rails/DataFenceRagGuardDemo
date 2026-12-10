@@ -193,7 +193,7 @@ Released codes are never reused or renumbered. Severity only labels the event. Y
 - It does not detect semantic attacks, unless you plug in your own `IChunkInspector`.
 - It does not scan documents at ingestion time. It evaluates chunks after retrieval.
 - It does not check that the model's answer is grounded in the chunks.
-- It does not provide tamper-evident auditing. `IAuditLog` is the hook for your own store.
+- Its tamper-evident audit log is tamper-evident, not immutable or tamper-proof. `IAuditLog` is the hook for your own store.
 
 ## Documentation
 
@@ -202,4 +202,4 @@ Released codes are never reused or renumbered. Severity only labels the event. Y
 
 Copyright (c) 2026 DataFenceComponents. All rights reserved.
 
-Release version: 1.0.8
+Release version: 1.0.9
