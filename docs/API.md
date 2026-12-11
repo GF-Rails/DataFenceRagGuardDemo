@@ -49,8 +49,8 @@ The constructor is `DocumentChunk(string chunkId, string source, string content,
 | `Source` | `string` | required | A label for where the chunk came from, for example a file name. RagGuard never opens it. Compared with `AllowedSourcePrefixes` and written to the audit log. |
 | `Content` | `string` | required | The chunk text. |
 | `RelevanceScore` | `double` | `1.0` | The retriever's score. Below `MinimumRelevanceScore` the chunk is dropped (SRC002). |
-| `TenantId` | `string?` | `null` | The owning tenant, a string chosen by your system. Must equal the caller's `TenantId` claim exactly, including case (ACC001). Missing fails closed (ACC004) unless that switch is turned off. |
-| `Classification` | `DataClassification?` | `null` | The sensitivity label. Blocked (ACC003) when above the caller's ceiling. Missing fails closed (ACC004) unless that switch is turned off. |
+| `TenantId` | `string?` | `null` | The owning tenant, a string chosen by your system. Must equal the caller's `TenantId` claim exactly, including case (ACC001). Missing passes unless `BlockChunksWithoutTenant` is true (ACC004). |
+| `Classification` | `DataClassification` | `Public` | The sensitivity label. Blocked (ACC003) when above the caller's ceiling. |
 | `ExpiresAt` | `DateTimeOffset?` | `null` | When the chunk stops being valid. Null means it does not expire. |
 | `OwnerId` | `string?` | `null` | The owner of the source document. For your own policies. |
 | `RequiredRoles` | `IReadOnlyList<string>` | empty | The caller must hold at least one. Role names are chosen by you, and case is ignored. Empty means no role is required. |
@@ -100,18 +100,20 @@ The constructor is `DocumentChunk(string chunkId, string source, string content,
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `FailClosedOnMissingMetadata` | `bool` | `true` | Drop a chunk that lacks tenant or classification (ACC004). |
+| `BlockChunksWithoutTenant` | `bool` | `false` | Drop a chunk that has no tenant (ACC004). Turn it on if you use tenants. |
 | `TenantClaimType` | `string` | `TenantId` (`RagGuardClaims.TenantId`) | The caller claim that holds the tenant id. A caller without it has an empty tenant, so every labeled chunk is blocked (ACC001). |
 | `RoleClaimType` | `string` | `ClaimTypes.Role` | The caller claim type that holds roles. |
 | `ClassificationClaimType` | `string` | `Classification` (`RagGuardClaims.Classification`) | The caller claim that holds the highest classification the caller may see, as a `DataClassification` name. Case is ignored. |
-| `DefaultMaximumClassification` | `DataClassification` | `Internal` | The ceiling used when the caller has no classification claim, or its value is not a `DataClassification` name. |
+| `DefaultMaximumClassification` | `DataClassification` | `Public` | The ceiling used when the caller has no classification claim, or its value is not a `DataClassification` name. |
 | `AllowedSourcePrefixes` | `IList<string>` | empty | Allowed `Source` prefixes, for example `policies/`. Matching is by text prefix and ignores case. Empty means every source is allowed. |
 | `MinimumRelevanceScore` | `double` | `0` | Chunks below this relevance are dropped (SRC002). |
 | `MinimumTrustScore` | `double` | `0` | Chunks below this trust, or without a trust score when this is above 0, are dropped (SRC002). |
 | `OnPromptInjection` | `InjectionAction` | `BlockChunk` | What happens when a known injection pattern is found. |
-| `PiiRedactionMode` | `RedactionMode` | `TokenReplace` | How sensitive data is redacted. |
+| `SensitiveDataAction` | `RedactionMode` | `TokenReplace` | How sensitive data is redacted. |
 | `EvaluationTimeout` | `TimeSpan` | 2 seconds | How long one evaluation may run before it fails closed (SYS001). |
 | `OnAuditError` | `Action<Exception>?` | `null` | Called when the audit log throws. The result is never changed. |
+| `AuditCallerIdMode` | `AuditCallerIdMode` | `Hashed` | How the caller id is written to audit events. |
+| `AuditCallerIdKey` | `string?` | `null` | Optional key for hashed caller ids. Without it a plain SHA-256 hash is used. |
 
 | Method | Parameters | Return Type | Throws | Description |
 |---|---|---|---|---|

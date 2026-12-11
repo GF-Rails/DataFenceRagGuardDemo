@@ -24,7 +24,7 @@ which call the synchronous ones by default. An audit log works with both methods
 | 2 | Access | ACC001 to ACC005 | Tenant, roles, classification ceiling, then your `IChunkPolicy` hooks. |
 | 3 | Injection | INJ001 to INJ007 | Known injection patterns and obfuscation in each chunk. The action in `OnPromptInjection` is applied. |
 | 3b | Split payload | INJ008 | Looks for an instruction that starts at the end of one chunk and continues in the next. Scans only chunks that passed stages 1 and 2 and stage 3. |
-| 4 | Sensitive data | SEN001 to SEN008 | Redacts PII and secrets according to `PiiRedactionMode`. |
+| 4 | Sensitive data | SEN001 to SEN008 | Redacts PII and secrets according to `SensitiveDataAction`. |
 | 5 | Inspectors | your rule ids | Your `IChunkInspector` hooks see the sanitized text. A `Blocked` finding drops the chunk. |
 | 6 | Audit | none | One event per chunk and one per batch. |
 
@@ -41,7 +41,7 @@ A chunk dropped by a stage never reaches a later stage.
 
 | Situation | Result |
 |---|---|
-| Tenant or classification missing | The chunk is dropped (ACC004), unless `FailClosedOnMissingMetadata` is false. |
+| Tenant missing | The chunk passes the tenant check, or is dropped (ACC004) when `BlockChunksWithoutTenant` is true. |
 | Evaluation exceeds `EvaluationTimeout` | Every chunk is blocked (SYS001). |
 | A policy, inspector or scanner throws | Every chunk is blocked (SYS002). |
 | The caller's token is cancelled | `OperationCanceledException`. No result is returned. |

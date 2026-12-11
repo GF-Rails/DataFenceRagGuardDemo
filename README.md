@@ -102,7 +102,7 @@ foreach (var hit in hits)
 
 The tenant is the owner of the data, such as one customer company. The value is a string chosen by your system, and the same string must be used on the chunks and on the user.
 
-**Set `TenantId` and `Classification` on every chunk.** A chunk without them is blocked with ACC004, so a first test with unlabeled chunks shows everything blocked.
+**Set `TenantId` and `Classification` on every chunk.** A chunk with no `Classification` is treated as `Public`. A chunk with no `TenantId` passes the tenant check unless you set `BlockChunksWithoutTenant` to true, which blocks it with ACC004.
 
 **Blocked text is never kept.** `BlockedChunks` hold the chunk ID and the rule codes only, because the text can itself be sensitive. Use the chunk ID to find the original in your own document store.
 
@@ -154,7 +154,7 @@ Released codes are never reused or renumbered. Severity only labels the event. Y
 | ACC001 | Access | High | The chunk belongs to a different tenant than the caller. |
 | ACC002 | Access | High | The caller holds none of the roles the chunk requires. |
 | ACC003 | Access | High | The chunk classification is above the caller's allowed ceiling. |
-| ACC004 | Access | High | Required authorization metadata is missing (fails closed). |
+| ACC004 | Access | High | The chunk has no tenant and `BlockChunksWithoutTenant` is true. |
 | ACC005 | Access | Medium | A custom policy denied the chunk. |
 | SRC001 | Source | High | The source is not on the allowlist. |
 | SRC002 | Source | Low | The relevance or trust score is below the minimum. |
@@ -184,7 +184,7 @@ Released codes are never reused or renumbered. Severity only labels the event. Y
 | Setting | Values | Default |
 |---|---|---|
 | `OnPromptInjection` | `BlockChunk`, `StripSpan`, `QuarantineAndThrow`, `ReportOnly` | `BlockChunk` |
-| `PiiRedactionMode` | `TokenReplace`, `PartialMask`, `SuppressChunk` | `TokenReplace` |
+| `SensitiveDataAction` | `TokenReplace`, `PartialMask`, `SuppressChunk` | `TokenReplace` |
 
 `PartialMask` never shows part of a secret (SEN006, SEN007, SEN008). Those values are always replaced by a token.
 
@@ -203,4 +203,4 @@ Released codes are never reused or renumbered. Severity only labels the event. Y
 
 Copyright (c) 2026 DataFenceComponents. All rights reserved.
 
-Release version: 1.1.0
+Release version: 1.1.1
