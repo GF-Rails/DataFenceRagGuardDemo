@@ -203,4 +203,4 @@ Released codes are never reused or renumbered. Severity only labels the event. Y
 
 Copyright (c) 2026 DataFenceComponents. All rights reserved.
 
-Release version: 1.1.1
+Release version: 1.1.2
