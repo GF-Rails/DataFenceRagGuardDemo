@@ -13,7 +13,7 @@ namespace Demo.Tests
         public static void StartDemo()
         {
             Console.WriteLine("1. (approved) AddRagGuard with no settings. A clean chunk is approved.");
-            // API: DocumentChunk, RagGuardServiceCollectionExtensions.AddRagGuard, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, RagGuardServiceCollectionExtensions.AddRagGuard, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Registers RagGuard with no settings and evaluates a clean chunk.
             // It is approved because no rule finds a problem in the text.
 
@@ -34,7 +34,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("2. (approved) AddRagGuard with a setting. StripSpan removes the injection text and approves the rest.");
-            // API: DocumentChunk, RagGuardServiceCollectionExtensions.AddRagGuard, RagGuardOptions.OnPromptInjection, InjectionAction.StripSpan, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, RagGuardOptions, DocumentChunk, RagGuardServiceCollectionExtensions.AddRagGuard, RagGuardOptions.OnPromptInjection, InjectionAction.StripSpan, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Registers RagGuard with OnPromptInjection set to StripSpan and evaluates a chunk with
             // an injection sentence.
             // It is approved with the injection sentence cut out, because StripSpan removes the
@@ -59,7 +59,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("3. (approved) A registered AuditLog is used automatically.");
-            // API: DocumentChunk, AuditLog, AuditLogMode.Create, AuditLog.Read, RagGuardServiceCollectionExtensions.AddRagGuard, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, AuditEntry.Number, AuditEntry.Type, AuditEntry.Message
+            // API: RagGuard, DocumentChunk, AuditLog, AuditLogMode.Create, AuditLog.Read, RagGuardServiceCollectionExtensions.AddRagGuard, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, AuditEntry.Number, AuditEntry.Type, AuditEntry.Message
             // Registers your own AuditLog before AddRagGuard and evaluates a clean chunk.
             // It is approved, and the log lines show that RagGuard used the registered audit
             // log.
@@ -85,7 +85,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("4. (blocked) AddRagGuard with no settings. The same injection text now blocks the chunk.");
-            // API: DocumentChunk, RagGuardServiceCollectionExtensions.AddRagGuard, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, RagGuardServiceCollectionExtensions.AddRagGuard, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Registers RagGuard with no settings and evaluates the same chunk with the injection
             // sentence.
             // It is blocked because the default action for an injection is to block the chunk.
@@ -107,7 +107,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("5. (blocked) AddRagGuard with BlockChunksWithoutTenant. A chunk with no tenant is blocked.");
-            // API: DocumentChunk, RagGuardServiceCollectionExtensions.AddRagGuard, RagGuardOptions.BlockChunksWithoutTenant, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, RagGuardOptions, DocumentChunk, RagGuardServiceCollectionExtensions.AddRagGuard, RagGuardOptions.BlockChunksWithoutTenant, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Registers RagGuard with BlockChunksWithoutTenant on and evaluates a chunk that has no
             // tenant.
             // It is blocked because the chunk does not belong to a tenant.
@@ -130,7 +130,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("6. (blocked) AddRagGuard with AllowedSourcePrefixes. A chunk from another source is blocked.");
-            // API: DocumentChunk, RagGuardServiceCollectionExtensions.AddRagGuard, RagGuardOptions.AllowedSourcePrefixes, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, RagGuardOptions, DocumentChunk, RagGuardServiceCollectionExtensions.AddRagGuard, RagGuardOptions.AllowedSourcePrefixes, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Registers RagGuard with an allowed source prefix and evaluates a chunk from another
             // site.
             // It is blocked because its source does not start with the allowed prefix.
@@ -153,7 +153,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("7. (blocked) AddRagGuard with MinimumRelevanceScore. A chunk with a low relevance score is blocked.");
-            // API: DocumentChunk, RagGuardServiceCollectionExtensions.AddRagGuard, RagGuardOptions.MinimumRelevanceScore, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, RagGuardOptions, DocumentChunk, RagGuardServiceCollectionExtensions.AddRagGuard, RagGuardOptions.MinimumRelevanceScore, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Registers RagGuard with MinimumRelevanceScore 0.8 and evaluates a chunk with a score
             // of 0.2.
             // It is blocked because its relevance score is below the minimum.

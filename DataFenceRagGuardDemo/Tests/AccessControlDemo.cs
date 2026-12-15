@@ -12,7 +12,7 @@ namespace Demo.Tests
         public static void StartDemo()
         {
             Console.WriteLine("1. (approved) No user is given, so no access checks run. Both chunks are approved.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates two plain chunks without a user, so the access checks are skipped.
             // Both chunks are approved because no rule finds a problem in their text.
 
@@ -31,7 +31,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("2. (approved) No user is given, so a chunk with a tenant, role and classification is approved too.");
-            // API: DocumentChunk, DocumentChunk.TenantId, DocumentChunk.Classification, DataClassification.Confidential, DocumentChunk.RequiredRoles, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, DocumentChunk.TenantId, DocumentChunk.Classification, DataClassification.Confidential, DocumentChunk.RequiredRoles, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with a tenant, a required role and a classification, but no user.
             // It is approved because without a user the access checks are skipped.
 
@@ -49,7 +49,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("3. (approved) A user with no tenant, role or classification sees a plain chunk.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a plain chunk for a user who has no tenant, role or classification.
             // It is approved because the chunk has no tenant, no required role and is Public.
 
@@ -68,7 +68,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("4. (approved) A chunk with no tenant is shown to a user who has a tenant.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with no tenant for a user who belongs to tenant acme.
             // It is approved because only a chunk that has a tenant must match the user's tenant.
 
@@ -87,7 +87,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("5. (approved) A Public chunk is shown to a user with no classification limit.");
-            // API: DocumentChunk, DocumentChunk.Classification, DataClassification.Public, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, DocumentChunk.Classification, DataClassification.Public, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a Public chunk for a user who has no classification claim.
             // It is approved because the default limit for such a user is Public.
 
@@ -106,7 +106,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("6. (approved) A Company A user sees both Company A chunks.");
-            // API: DocumentChunk, DocumentChunk.TenantId, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, DocumentChunk.TenantId, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates two chunks of tenant acme for a user who belongs to tenant acme.
             // Both are approved because the chunk tenant equals the user's tenant.
 
@@ -126,7 +126,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("7. (approved) An employee sees an Internal chunk. Internal is their limit.");
-            // API: DocumentChunk, DocumentChunk.Classification, DataClassification.Internal, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, DocumentChunk.Classification, DataClassification.Internal, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates an Internal chunk for a user whose classification limit is Internal.
             // It is approved because the chunk classification is not above the user's limit.
 
@@ -145,7 +145,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("8. (approved) A manager sees a Confidential chunk. Confidential is their limit.");
-            // API: DocumentChunk, DocumentChunk.Classification, DataClassification.Confidential, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, DocumentChunk.Classification, DataClassification.Confidential, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a Confidential chunk for a user whose classification limit is Confidential.
             // It is approved because the chunk classification is not above the user's limit.
 
@@ -164,7 +164,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("9. (approved) An executive sees a Restricted chunk. Restricted is their limit.");
-            // API: DocumentChunk, DocumentChunk.Classification, DataClassification.Restricted, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, DocumentChunk.Classification, DataClassification.Restricted, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a Restricted chunk for a user whose classification limit is Restricted.
             // It is approved because the chunk classification is not above the user's limit.
 
@@ -183,7 +183,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("10. (approved) A user with the required role sees the salary chunk.");
-            // API: DocumentChunk, DocumentChunk.RequiredRoles, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, DocumentChunk.RequiredRoles, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk that requires the payroll role for a user who holds that role.
             // It is approved because the user holds a role the chunk requires.
 
@@ -202,7 +202,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("11. (approved) A chunk lists two roles, and a user with only one of them still sees it.");
-            // API: DocumentChunk, DocumentChunk.RequiredRoles, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, DocumentChunk.RequiredRoles, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk that lists the roles payroll and finance for a finance user.
             // It is approved because the user needs to hold only one of the listed roles.
 
@@ -221,7 +221,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("12. (approved) Tenant and classification both match.");
-            // API: DocumentChunk, DocumentChunk.TenantId, DocumentChunk.Classification, DataClassification.Internal, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, DocumentChunk.TenantId, DocumentChunk.Classification, DataClassification.Internal, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with a tenant and a classification for a user who matches both.
             // It is approved because the tenants match and the classification is within the limit.
 
@@ -240,7 +240,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("13. (blocked) No user is given, but BlockChunksWithoutTenant is on, so a chunk with no tenant is blocked.");
-            // API: RagGuardOptions, DocumentChunk, DocumentChunk.TenantId, RagGuardOptions.BlockChunksWithoutTenant, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, RagGuardOptions, DocumentChunk, DocumentChunk.TenantId, RagGuardOptions.BlockChunksWithoutTenant, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates two chunks with BlockChunksWithoutTenant on and no user.
             // The chunk without a tenant is blocked, and the chunk with a tenant is approved.
 
@@ -259,7 +259,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("14. (blocked) An Internal chunk is blocked for a user with no classification limit.");
-            // API: DocumentChunk, DocumentChunk.Classification, DataClassification.Internal, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, DocumentChunk.Classification, DataClassification.Internal, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates an Internal chunk for a user who has no classification claim.
             // It is blocked because the default limit is Public, which is below Internal.
 
@@ -278,7 +278,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("15. (blocked) A Company B user is blocked from the Company A chunk but sees the Company B chunk.");
-            // API: DocumentChunk, DocumentChunk.TenantId, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, DocumentChunk.TenantId, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk of tenant acme and a chunk of tenant globex for a globex user.
             // The acme chunk is blocked because its tenant differs, and the globex chunk is
             // approved.
@@ -299,7 +299,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("16. (blocked) A user without the required role is blocked from the salary chunk.");
-            // API: DocumentChunk, DocumentChunk.RequiredRoles, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, DocumentChunk.RequiredRoles, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk that requires the payroll role for a user who has the sales role.
             // It is blocked because the user holds none of the roles the chunk requires.
 
@@ -318,7 +318,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("17. (blocked) A chunk lists two roles, and the user has neither.");
-            // API: DocumentChunk, DocumentChunk.RequiredRoles, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, DocumentChunk.RequiredRoles, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk that lists payroll and finance for a user who has the sales role.
             // It is blocked because the user holds none of the roles the chunk requires.
 
@@ -337,7 +337,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("18. (blocked) A user with no tenant is blocked from a Company A chunk.");
-            // API: DocumentChunk, DocumentChunk.TenantId, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, DocumentChunk.TenantId, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk of tenant acme for a user who has no tenant.
             // It is blocked because the user does not belong to tenant acme.
 
@@ -356,7 +356,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("19. (blocked) An Internal user is blocked from a Confidential chunk.");
-            // API: DocumentChunk, DocumentChunk.Classification, DataClassification.Confidential, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, DocumentChunk.Classification, DataClassification.Confidential, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a Confidential chunk for a user whose classification limit is Internal.
             // It is blocked because the chunk classification is above the user's limit.
 
@@ -375,7 +375,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("20. (blocked) The role matches but the tenant is wrong.");
-            // API: DocumentChunk, DocumentChunk.TenantId, DocumentChunk.RequiredRoles, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, DocumentChunk.TenantId, DocumentChunk.RequiredRoles, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates an acme chunk that requires payroll for a payroll user of tenant globex.
             // It is blocked because the tenant differs, even though the user holds the role.
 
@@ -394,7 +394,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("21. (blocked) The tenant matches but the role is missing.");
-            // API: DocumentChunk, DocumentChunk.TenantId, DocumentChunk.RequiredRoles, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, DocumentChunk.TenantId, DocumentChunk.RequiredRoles, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates an acme chunk that requires payroll for an acme user with the sales role.
             // It is blocked because the role is missing, even though the tenant matches.
 
@@ -413,7 +413,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("22. (blocked) The role matches but the classification is too high.");
-            // API: DocumentChunk, DocumentChunk.Classification, DataClassification.Confidential, DocumentChunk.RequiredRoles, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, DocumentChunk.Classification, DataClassification.Confidential, DocumentChunk.RequiredRoles, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a Confidential payroll chunk for a payroll user limited to Internal.
             // It is blocked because the classification is too high, even though the role matches.
 
@@ -432,7 +432,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("23. (blocked) BlockChunksWithoutTenant is on, so a chunk with no tenant is blocked for a user too.");
-            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.BlockChunksWithoutTenant, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, RagGuardOptions, DocumentChunk, RagGuardOptions.BlockChunksWithoutTenant, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with no tenant for an acme user with BlockChunksWithoutTenant on.
             // It is blocked because a chunk with no tenant is blocked when that option is on.
 

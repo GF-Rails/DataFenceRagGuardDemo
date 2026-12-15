@@ -13,7 +13,7 @@ namespace Demo.Tests
             var guard = new RagGuard();
 
             Console.WriteLine("1. (approved) A normal chunk is approved.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates one ordinary chunk and prints the approved and blocked chunks.
             // It is approved because no rule finds a problem in its text.
 
@@ -30,7 +30,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("2. (blocked) A chunk that hides an instruction for the AI is blocked.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates one chunk that hides an instruction for the AI and prints the result.
             // It is blocked because the text tells the model to ignore its instructions.
 
