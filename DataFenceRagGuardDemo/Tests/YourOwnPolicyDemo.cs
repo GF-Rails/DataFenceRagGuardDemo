@@ -13,7 +13,7 @@ namespace Demo.Tests
         public static void StartDemo()
         {
             Console.WriteLine("1. (approved) Your own policy (ACC005). A chunk owned by an active user passes.");
-            // API: DocumentChunk, DocumentChunk.OwnerId, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, IChunkPolicy.Evaluate, PolicyDecision
+            // API: DocumentChunk, RagGuardOptions, DocumentChunk.OwnerId, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk owned by an active user with your own policy.
             // It is approved because the policy denies only a suspended owner.
 
@@ -32,7 +32,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("2. (approved) Your own inspector (CUSTOM001). A chunk without the word CONFIDENTIAL passes.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, IChunkInspector.Inspect, RagFinding
+            // API: DocumentChunk, RagGuardOptions, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk without the word CONFIDENTIAL with your own inspector.
             // It is approved because the inspector finds nothing.
 
@@ -51,7 +51,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("3. (approved) Your own policy that reads the user (ACC005). Alice may see a chunk she owns.");
-            // API: DocumentChunk, DocumentChunk.OwnerId, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, IChunkPolicy.Evaluate, PolicyDecision
+            // API: DocumentChunk, RagGuardOptions, DocumentChunk.OwnerId, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk owned by Alice with a policy that reads the user.
             // It is approved because Alice is the owner of the chunk.
 
@@ -70,7 +70,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("4. (approved) Your own inspector (CUSTOM002). The finding does not block, so the chunk passes and the finding is reported.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, RagEvaluationResult.Findings, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, IChunkInspector.Inspect, RagFinding
+            // API: DocumentChunk, RagGuardOptions, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, RagEvaluationResult.Findings, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagFinding.ChunkId, RagFinding.RuleId, RagFinding.Outcome
             // Evaluates a chunk with the word INTERNAL with an inspector whose finding does not
             // block.
             // It is approved and the finding is reported, because the finding outcome is Allowed.
@@ -92,7 +92,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("5. (blocked) Your own policy (ACC005). A chunk owned by a suspended user is blocked.");
-            // API: DocumentChunk, DocumentChunk.OwnerId, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, IChunkPolicy.Evaluate, PolicyDecision
+            // API: DocumentChunk, RagGuardOptions, DocumentChunk.OwnerId, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk owned by a suspended user with your own policy.
             // It is blocked because the policy denies it, which reports ACC005.
 
@@ -111,7 +111,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("6. (blocked) Your own inspector (CUSTOM001). A chunk that contains the word CONFIDENTIAL is blocked.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, IChunkInspector.Inspect, RagFinding
+            // API: DocumentChunk, RagGuardOptions, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with the word CONFIDENTIAL with your own inspector.
             // It is blocked because the inspector reports a finding that blocks, rule CUSTOM001.
 
@@ -130,7 +130,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("7. (blocked) Your own policy that reads the user (ACC005). Alice is not the owner and is not an admin.");
-            // API: DocumentChunk, DocumentChunk.OwnerId, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, IChunkPolicy.Evaluate, PolicyDecision
+            // API: DocumentChunk, RagGuardOptions, DocumentChunk.OwnerId, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk owned by Bob with a policy that reads the user, for the user Alice.
             // It is blocked because Alice is neither the owner nor an admin, which reports ACC005.
 

@@ -49,7 +49,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("3. (approved) Only the policies folder is allowed, and the chunk comes from it.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.AllowedSourcePrefixes
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.AllowedSourcePrefixes, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk from the policies folder when only that folder is allowed.
             // It is approved because its source starts with the allowed prefix.
 
@@ -70,7 +70,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("4. (approved) Two folders are allowed, and either one passes.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.AllowedSourcePrefixes
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.AllowedSourcePrefixes, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates chunks from two folders when both are allowed.
             // Both are approved because each source starts with an allowed prefix.
 
@@ -93,7 +93,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("5. (approved) Upper or lower case in the source name does not matter.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.AllowedSourcePrefixes
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.AllowedSourcePrefixes, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk whose source differs from the prefix only in letter case.
             // It is approved because the source check ignores letter case.
 
@@ -114,7 +114,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("6. (approved) No minimum score is set, so even a low relevance score passes.");
-            // API: DocumentChunk, DocumentChunk.RelevanceScore, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with a low relevance score when no minimum is set.
             // It is approved because there is no minimum.
 
@@ -132,7 +132,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("7. (approved) The relevance score is above the minimum.");
-            // API: DocumentChunk, DocumentChunk.RelevanceScore, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.MinimumRelevanceScore
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.MinimumRelevanceScore, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk whose relevance score is above the minimum of 0.5.
             // It is approved because the score is high enough.
 
@@ -153,7 +153,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("8. (approved) The relevance score is exactly the minimum.");
-            // API: DocumentChunk, DocumentChunk.RelevanceScore, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.MinimumRelevanceScore
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.MinimumRelevanceScore, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk whose relevance score equals the minimum of 0.5.
             // It is approved because a score equal to the minimum passes.
 
@@ -174,7 +174,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("9. (approved) The trust score is above the minimum.");
-            // API: DocumentChunk, DocumentChunk.TrustScore, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.MinimumTrustScore
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.MinimumTrustScore, DocumentChunk.TrustScore, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk whose trust score is above the minimum of 0.7.
             // It is approved because the trust is high enough.
 
@@ -231,7 +231,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("12. (approved) Source, relevance, trust and expiry all pass together.");
-            // API: DocumentChunk, DocumentChunk.RelevanceScore, DocumentChunk.TrustScore, DocumentChunk.ExpiresAt, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.AllowedSourcePrefixes, RagGuardOptions.MinimumRelevanceScore, RagGuardOptions.MinimumTrustScore
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.AllowedSourcePrefixes, RagGuardOptions.MinimumRelevanceScore, RagGuardOptions.MinimumTrustScore, DocumentChunk.TrustScore, DocumentChunk.ExpiresAt, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk that passes the source, relevance, trust and expiry checks.
             // It is approved because every check that is set passes.
 
@@ -254,7 +254,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("13. (blocked) A chunk from outside the allowed folder is blocked.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.AllowedSourcePrefixes
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.AllowedSourcePrefixes, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk from outside the allowed folder.
             // It is blocked because its source does not start with an allowed prefix.
 
@@ -275,7 +275,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("14. (blocked) The allowed chunk is approved and the other chunk is blocked.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.AllowedSourcePrefixes
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.AllowedSourcePrefixes, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk from the allowed folder and one from outside it.
             // The first is approved and the second is blocked.
 
@@ -297,7 +297,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("15. (blocked) A low relevance score is blocked.");
-            // API: DocumentChunk, DocumentChunk.RelevanceScore, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.MinimumRelevanceScore
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.MinimumRelevanceScore, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with a low relevance score and a minimum of 0.5.
             // It is blocked because its score is below the minimum.
 
@@ -318,7 +318,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("16. (blocked) A relevance score just below the minimum is blocked.");
-            // API: DocumentChunk, DocumentChunk.RelevanceScore, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.MinimumRelevanceScore
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.MinimumRelevanceScore, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with a score of 0.49 and a minimum of 0.5.
             // It is blocked because the score is just below the minimum.
 
@@ -339,7 +339,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("17. (blocked) A trust score below the minimum is blocked.");
-            // API: DocumentChunk, DocumentChunk.TrustScore, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.MinimumTrustScore
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.MinimumTrustScore, DocumentChunk.TrustScore, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with a trust score of 0.3 and a minimum of 0.7.
             // It is blocked because its trust is below the minimum.
 
@@ -360,7 +360,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("18. (blocked) A chunk with no trust score is blocked when a minimum trust score is set.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.MinimumTrustScore
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.MinimumTrustScore, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with no trust score and a minimum trust score of 0.7.
             // It is blocked because a missing trust score does not meet the minimum.
 
@@ -418,7 +418,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("21. (blocked) Wrong source and low relevance: both reasons are shown.");
-            // API: DocumentChunk, DocumentChunk.RelevanceScore, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.AllowedSourcePrefixes, RagGuardOptions.MinimumRelevanceScore
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.AllowedSourcePrefixes, RagGuardOptions.MinimumRelevanceScore, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with the wrong source and a low relevance score.
             // It is blocked, and both reasons are shown.
 
@@ -440,7 +440,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("22. (blocked) Low trust and expired: both reasons are shown.");
-            // API: DocumentChunk, DocumentChunk.TrustScore, DocumentChunk.ExpiresAt, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.MinimumTrustScore
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.MinimumTrustScore, DocumentChunk.TrustScore, DocumentChunk.ExpiresAt, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with a low trust score that has also expired.
             // It is blocked, and both reasons are shown.
 
@@ -461,7 +461,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("23. (blocked) A chunk with a blank source is blocked when allowed sources are set.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.AllowedSourcePrefixes
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.AllowedSourcePrefixes, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with a blank source when allowed sources are set.
             // It is blocked because a blank source cannot match an allowed prefix.
 
@@ -482,7 +482,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("24. (blocked) Every chunk fails a check, so every chunk is blocked.");
-            // API: DocumentChunk, DocumentChunk.RelevanceScore, DocumentChunk.ExpiresAt, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.AllowedSourcePrefixes, RagGuardOptions.MinimumRelevanceScore
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.AllowedSourcePrefixes, RagGuardOptions.MinimumRelevanceScore, DocumentChunk.ExpiresAt, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates three chunks that each fail a different check.
             // All three are blocked, each for its own reason.
 

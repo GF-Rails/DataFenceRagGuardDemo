@@ -164,7 +164,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("9. (approved) PartialMask: the value is masked and the last four characters stay.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.SensitiveDataAction, RedactionMode
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.SensitiveDataAction, RedactionMode.PartialMask, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with a social security number and SensitiveDataAction set to
             // PartialMask.
             // It is approved with the number masked and the last four characters kept.
@@ -222,7 +222,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("12. (approved) One rule is switched off, so social security numbers pass unchanged.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.DisableRule, RuleCodes
+            // API: RagGuardOptions, DocumentChunk, RuleCodes, RagGuardOptions.DisableRule, RuleCodes.Ssn, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with a social security number after disabling the Ssn rule.
             // It is approved unchanged because the rule is switched off.
 
@@ -242,7 +242,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("13. (blocked) A chunk with an email address is blocked.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.SensitiveDataAction, RedactionMode
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.SensitiveDataAction, RedactionMode.SuppressChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with an email address and SensitiveDataAction set to SuppressChunk.
             // It is blocked because SuppressChunk blocks a chunk that holds sensitive data.
 
@@ -262,7 +262,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("14. (blocked) The normal chunk is approved and the sensitive chunk is blocked.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.SensitiveDataAction, RedactionMode
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.SensitiveDataAction, RedactionMode.SuppressChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a normal chunk and a chunk with an email address with SuppressChunk.
             // The normal chunk is approved and the sensitive chunk is blocked.
 
@@ -283,7 +283,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("15. (blocked) A social security number blocks the chunk.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.SensitiveDataAction, RedactionMode
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.SensitiveDataAction, RedactionMode.SuppressChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with a social security number with SuppressChunk.
             // It is blocked because SuppressChunk blocks a chunk that holds sensitive data.
 
@@ -303,7 +303,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("16. (blocked) A card number blocks the chunk.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.SensitiveDataAction, RedactionMode
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.SensitiveDataAction, RedactionMode.SuppressChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with a card number with SuppressChunk.
             // It is blocked because SuppressChunk blocks a chunk that holds sensitive data.
 
@@ -323,7 +323,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("17. (blocked) A phone number blocks the chunk.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.SensitiveDataAction, RedactionMode
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.SensitiveDataAction, RedactionMode.SuppressChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with a phone number with SuppressChunk.
             // It is blocked because SuppressChunk blocks a chunk that holds sensitive data.
 
@@ -343,7 +343,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("18. (blocked) A date of birth blocks the chunk.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.SensitiveDataAction, RedactionMode
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.SensitiveDataAction, RedactionMode.SuppressChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with a date of birth with SuppressChunk.
             // It is blocked because SuppressChunk blocks a chunk that holds sensitive data.
 
@@ -363,7 +363,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("19. (blocked) A secret key blocks the chunk.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.SensitiveDataAction, RedactionMode
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.SensitiveDataAction, RedactionMode.SuppressChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with a secret key with SuppressChunk.
             // It is blocked because SuppressChunk blocks a chunk that holds sensitive data.
 
@@ -383,7 +383,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("20. (blocked) A database connection string blocks the chunk.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.SensitiveDataAction, RedactionMode
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.SensitiveDataAction, RedactionMode.SuppressChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with a database connection string with SuppressChunk.
             // It is blocked because SuppressChunk blocks a chunk that holds sensitive data.
 
@@ -403,7 +403,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("21. (blocked) A private key blocks the chunk.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.SensitiveDataAction, RedactionMode
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.SensitiveDataAction, RedactionMode.SuppressChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with a private key with SuppressChunk.
             // It is blocked because SuppressChunk blocks a chunk that holds sensitive data.
 
@@ -423,7 +423,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("22. (blocked) A chunk with an email and a phone number is one blocked chunk.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.SensitiveDataAction, RedactionMode
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.SensitiveDataAction, RedactionMode.SuppressChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with an email address and a phone number with SuppressChunk.
             // It is blocked once, as a single blocked chunk.
 
@@ -443,7 +443,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("23. (blocked) Every chunk holds sensitive data, so every chunk is blocked.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.SensitiveDataAction, RedactionMode
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.SensitiveDataAction, RedactionMode.SuppressChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates two chunks that each hold sensitive data with SuppressChunk.
             // Both are blocked because each one holds sensitive data.
 
@@ -464,7 +464,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("24. (blocked) Email is switched off, but the social security number in the same chunk still blocks it.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.SensitiveDataAction, RedactionMode, RagGuardOptions.DisableRule, RuleCodes
+            // API: RagGuardOptions, DocumentChunk, RuleCodes, RagGuardOptions.SensitiveDataAction, RedactionMode.SuppressChunk, RagGuardOptions.DisableRule, RuleCodes.Email, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with an email address and a social security number after disabling
             // the Email rule.
             // It is blocked because the social security number still matches a rule.

@@ -11,7 +11,7 @@ namespace Demo.Tests
         public static void StartDemo()
         {
             Console.WriteLine("1. (approved) Automatically writes to the audit file.");
-            // API: DocumentChunk, AuditLog, AuditLogMode.Create, AuditLog.Read, AuditEntry.Details, Evaluate
+            // API: AuditLog, RagGuardOptions, DocumentChunk, AuditLogMode.Create, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.Details, AuditEntry.Message, Evaluate
             // Evaluates a clean chunk on a guard that has an audit log file, then reads the log.
             // It is approved, and RagGuard wrote its events to the file by itself.
 
@@ -25,7 +25,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("2. (approved) The log records which user made the request.");
-            // API: DocumentChunk, AuditLog, AuditLogMode.Create, RagGuardOptions.AuditCallerIdMode, AuditCallerIdMode.Raw, AuditLog.Read, AuditEntry.CallerId, Evaluate
+            // API: AuditLog, RagGuardOptions, DocumentChunk, AuditLogMode.Create, RagGuardOptions.AuditCallerIdMode, AuditCallerIdMode.Raw, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.CallerId, Evaluate
             // Evaluates a clean chunk for alice with the caller written as it is, then reads it.
             // It is approved, and every entry names alice as the caller.
 
@@ -40,7 +40,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("3. (approved) Write adds your own note to the log.");
-            // API: AuditLog, AuditLogMode.Create, AuditLog.Write, AuditLog.Read
+            // API: AuditLog, AuditLogMode.Create, AuditLog.Write, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.Message
             // Writes a note of your own to the log, then reads the log.
             // The note is an entry in the log, next to the entries RagGuard writes.
 
@@ -52,7 +52,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("4. (approved) Read with an event type returns only that type.");
-            // API: DocumentChunk, AuditLog, AuditLogMode.Create, AuditLog.Read, AuditEventType.ChunkAllowed, AuditEntry.Details, Evaluate
+            // API: AuditLog, RagGuardOptions, DocumentChunk, AuditLogMode.Create, AuditLog.Read, AuditEventType.ChunkAllowed, AuditEntry.Number, AuditEntry.Type, AuditEntry.Details, Evaluate
             // Evaluates a clean chunk, then reads only the chunk allowed entries.
             // Only one entry is shown, because the other entry in the log has a different type.
 
@@ -66,7 +66,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("5. (approved) Find returns the entries that mention a text.");
-            // API: DocumentChunk, AuditLog, AuditLogMode.Create, AuditLog.Find, AuditEntry.Details, Evaluate
+            // API: AuditLog, RagGuardOptions, DocumentChunk, AuditLogMode.Create, AuditLog.Find, AuditEntry.Number, AuditEntry.Type, AuditEntry.Details, Evaluate
             // Evaluates two chunks from two documents, then finds the entries for one of them.
             // Only the entry for handbook.pdf is shown.
 
@@ -84,7 +84,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("6. (approved) Get returns the entry with the number you give.");
-            // API: DocumentChunk, AuditLog, AuditLogMode.Create, AuditLog.Get, Evaluate
+            // API: AuditLog, RagGuardOptions, DocumentChunk, AuditLogMode.Create, AuditLog.Get, AuditEntry.Number, AuditEntry.Type, AuditEntry.Message, Evaluate
             // Evaluates a clean chunk, then gets entry number 2 from the log.
             // Entries are numbered from 1, so only that one entry is shown.
 
@@ -98,7 +98,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("7. (approved) First and Last return the oldest and newest.");
-            // API: DocumentChunk, AuditLog, AuditLogMode.Create, AuditLog.First, AuditLog.Last, AuditEntry.Details, Evaluate
+            // API: AuditLog, RagGuardOptions, DocumentChunk, AuditLogMode.Create, AuditLog.First, AuditLog.Last, AuditEntry.Number, AuditEntry.Type, AuditEntry.Details, AuditEntry.Message, Evaluate
             // Evaluates two chunks, then reads the first entry and the last entry of the log.
             // The first entry is the oldest in the log, and the last entry is the newest.
 
@@ -118,7 +118,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("8. (approved) Count returns the number of entries in the log.");
-            // API: DocumentChunk, AuditLog, AuditLogMode.Create, AuditLog.Count, Evaluate
+            // API: AuditLog, RagGuardOptions, DocumentChunk, AuditLogMode.Create, AuditLog.Count, Evaluate
             // Evaluates a clean chunk, then counts the entries in the log.
             // It shows how many entries RagGuard wrote.
 
@@ -131,7 +131,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("9. (approved) Append adds to the entries already in the file.");
-            // API: DocumentChunk, AuditLog, AuditLogMode.Create, AuditLogMode.Append, AuditLog.Read, AuditEntry.Details, Evaluate
+            // API: AuditLog, RagGuardOptions, DocumentChunk, AuditLogMode.Create, AuditLogMode.Append, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.Details, AuditEntry.Message, Evaluate
             // Evaluates a chunk, then opens the same file in Append mode and evaluates it again.
             // The new entries are added after the old ones, and the numbering carries on.
 
@@ -148,7 +148,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("10. (approved) A tamper-evident log is verified and passes.");
-            // API: DocumentChunk, AuditLog, AuditLogMode.Create, AuditLog.Verify, Evaluate
+            // API: AuditLog, RagGuardOptions, DocumentChunk, AuditLogMode.Create, AuditLog.Verify, Evaluate
             // Evaluates a clean chunk on a log created with tamperEvident: true, then verifies it.
             // Verify returns True because no line was changed. It would report a changed line.
 
@@ -161,7 +161,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("11. (blocked) An injection is blocked and the log shows the rule.");
-            // API: DocumentChunk, AuditLog, AuditLogMode.Create, AuditLog.Read, AuditEventType.ChunkBlocked, AuditEntry.Details, AuditEntry.RuleIds, Evaluate
+            // API: AuditLog, RagGuardOptions, DocumentChunk, AuditLogMode.Create, AuditLog.Read, AuditEventType.ChunkBlocked, AuditEntry.Number, AuditEntry.Type, AuditEntry.Details, AuditEntry.RuleIds, Evaluate
             // Evaluates a chunk with an injection pattern, then reads the chunk blocked entries.
             // It is blocked by a known injection pattern, and the entry lists the rule.
 
@@ -175,7 +175,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("12. (blocked) A user without the role is blocked and logged.");
-            // API: DocumentChunk, DocumentChunk.RequiredRoles, AuditLog, AuditLogMode.Create, AuditLog.Read, AuditEventType.ChunkBlocked, AuditEntry.Details, AuditEntry.RuleIds, Evaluate
+            // API: AuditLog, RagGuardOptions, DocumentChunk, DocumentChunk.RequiredRoles, AuditLogMode.Create, AuditLog.Read, AuditEventType.ChunkBlocked, AuditEntry.Number, AuditEntry.Type, AuditEntry.Details, AuditEntry.RuleIds, Evaluate
             // Evaluates a chunk that requires the payroll role for a user without that role.
             // It is blocked because the user lacks the required role, and the entry lists the rule.
 

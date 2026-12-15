@@ -140,7 +140,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("8. (approved) StripSpan: only the attack text is removed, the rest is approved.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.OnPromptInjection, InjectionAction
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.OnPromptInjection, InjectionAction.StripSpan, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with an injection sentence and OnPromptInjection set to StripSpan.
             // It is approved with only the injection sentence removed.
 
@@ -160,7 +160,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("9. (approved) StripSpan: the clean chunk is untouched, the attack text is removed from the other.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.OnPromptInjection, InjectionAction
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.OnPromptInjection, InjectionAction.StripSpan, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a clean chunk and an attack chunk with OnPromptInjection set to StripSpan.
             // Both are approved, the first unchanged and the second with the attack text removed.
 
@@ -181,7 +181,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("10. (approved) QuarantineAndThrow: normal chunks do not throw.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.OnPromptInjection, InjectionAction
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.OnPromptInjection, InjectionAction.QuarantineAndThrow, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a normal chunk with OnPromptInjection set to QuarantineAndThrow.
             // It is approved and nothing is thrown because there is no attack.
 
@@ -220,7 +220,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("12. (approved) The instruction check is switched off for one rule, so that kind of text passes.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.DisableRule, RuleCodes.InstructionOverride
+            // API: RagGuardOptions, DocumentChunk, RuleCodes, RagGuardOptions.DisableRule, RuleCodes.InstructionOverride, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates an injection chunk after disabling the InstructionOverride rule.
             // It is approved because the rule that would block it is switched off.
 
@@ -422,7 +422,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("23. (blocked) QuarantineAndThrow: an exception is thrown so you can stop the whole request.");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason, RagGuardOptions.OnPromptInjection, InjectionAction, RagGuardSecurityException.ChunkId
+            // API: RagGuardOptions, DocumentChunk, RagGuardSecurityException, RagGuardOptions.OnPromptInjection, InjectionAction.QuarantineAndThrow, Evaluate, RagEvaluationResult.ApprovedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, RagGuardSecurityException.ChunkId
             // Evaluates an attack chunk with OnPromptInjection set to QuarantineAndThrow.
             // Evaluate throws RagGuardSecurityException, and the exception carries the chunk id.
 

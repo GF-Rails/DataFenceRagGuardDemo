@@ -13,7 +13,7 @@ namespace Demo.Tests
             var guard = new RagGuard(new RagGuardOptions());
 
             Console.WriteLine("1. (approved) An anonymous user receives a chunk with no access requirement");
-            // API: DocumentChunk, DataFenceUser.Create, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuardOptions, DocumentChunk, DataFenceUser, DataFenceUser.Create, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Creates a user without a user id and evaluates a chunk with no tenant and no roles.
             // Approved: the chunk needs nothing from the user, so an anonymous user receives it.
 
@@ -28,7 +28,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("2. (approved) A signed-in user created with DataFenceUser");
-            // API: DocumentChunk, DataFenceUser.Create, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuardOptions, DocumentChunk, DataFenceUser, DataFenceUser.Create, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Creates the signed-in user from a plain user id, without a ClaimsPrincipal.
             // Approved: the chunk needs nothing from the user, so bob receives it.
 
@@ -43,7 +43,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("3. (approved) A signed-in user from a ClaimsPrincipal");
-            // API: DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuardOptions, DocumentChunk, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Passes the ClaimsPrincipal of your application, such as HttpContext.User, as it is.
             // Approved: the chunk needs nothing from the user, so ann receives it.
 
@@ -58,7 +58,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("4. (approved) A user with a tenant and a role");
-            // API: DocumentChunk, DocumentChunk.TenantId, DocumentChunk.RequiredRoles, DataFenceUser.Create, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuardOptions, DocumentChunk, DataFenceUser, DocumentChunk.TenantId, DocumentChunk.RequiredRoles, DataFenceUser.Create, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Creates a user for acme with the payroll role and evaluates a chunk that needs both.
             // Approved: the tenant of the user matches the chunk and the user holds the role.
 
@@ -77,7 +77,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("5. (approved) The audit log stores the user as a hash");
-            // API: DocumentChunk, AuditLog, AuditLogMode.Create, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.CallerId, DataFenceUser.Create, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: AuditLog, RagGuardOptions, DocumentChunk, DataFenceUser, AuditLogMode.Create, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.CallerId, DataFenceUser.Create, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a clean chunk for bob, then reads the log.
             // Approved: the entries name the caller as a hash, not as bob.
 
@@ -96,7 +96,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("6. (approved) The audit log stores the user id as it is");
-            // API: RagGuardOptions.AuditCallerIdMode, AuditCallerIdMode.Raw, DocumentChunk, AuditLog, AuditLogMode.Create, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.CallerId, DataFenceUser.Create, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: AuditLog, RagGuardOptions, DocumentChunk, DataFenceUser, RagGuardOptions.AuditCallerIdMode, AuditCallerIdMode.Raw, AuditLogMode.Create, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.CallerId, DataFenceUser.Create, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Sets the caller mode to Raw, evaluates a clean chunk for bob, then reads the log.
             // Approved: the entries name bob as the caller.
 
@@ -117,7 +117,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("7. (approved) The audit log carries your correlation id and the tenant of the user");
-            // API: RagGuardOptions.AuditCallerIdMode, AuditCallerIdMode.Raw, DocumentChunk, DocumentChunk.TenantId, AuditLog, AuditLogMode.Create, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.CallerId, AuditEntry.CorrelationId, AuditEntry.TenantId, DataFenceUser.Create, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: AuditLog, RagGuardOptions, DocumentChunk, DataFenceUser, RagGuardOptions.AuditCallerIdMode, AuditCallerIdMode.Raw, DocumentChunk.TenantId, AuditLogMode.Create, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.CallerId, AuditEntry.CorrelationId, AuditEntry.TenantId, DataFenceUser.Create, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk for bob of acme with your own correlation id, then reads the log.
             // Approved: every entry shows users-7 as the correlation id and acme as the tenant.
 
@@ -141,7 +141,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("8. (blocked) An anonymous user, the chunk needs a tenant");
-            // API: DocumentChunk, DocumentChunk.TenantId, DataFenceUser.Create, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuardOptions, DocumentChunk, DataFenceUser, DocumentChunk.TenantId, DataFenceUser.Create, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Creates a user without a user id and evaluates a chunk that belongs to acme.
             // Blocked: an anonymous user carries no tenant, so it does not match the chunk tenant.
 
@@ -159,7 +159,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("9. (blocked) A user from another tenant");
-            // API: DocumentChunk, DocumentChunk.TenantId, DataFenceUser.Create, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuardOptions, DocumentChunk, DataFenceUser, DocumentChunk.TenantId, DataFenceUser.Create, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Creates a user for the globex tenant and evaluates a chunk that belongs to acme.
             // Blocked: the tenant of the user differs from the tenant of the chunk.
 
@@ -177,7 +177,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("10. (blocked) A signed-in user without the required role");
-            // API: DocumentChunk, DocumentChunk.RequiredRoles, DataFenceUser.Create, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuardOptions, DocumentChunk, DataFenceUser, DocumentChunk.RequiredRoles, DataFenceUser.Create, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Creates a signed-in user with no roles and evaluates a chunk that needs payroll.
             // Blocked: the user does not hold the required role.
 

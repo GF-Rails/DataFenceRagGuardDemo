@@ -8,7 +8,7 @@ RagGuard copies its options when you create it, and validates them at that point
 
 ## RagGuard
 
-Implements `IRagGuardEvaluator`. Deterministic, in-process, stateless and thread-safe.
+Deterministic, in-process, stateless and thread-safe.
 
 ### Constructors
 
@@ -27,15 +27,12 @@ Implements `IRagGuardEvaluator`. Deterministic, in-process, stateless and thread
 
 | Method | Parameters | Return Type | Throws | Description |
 |---|---|---|---|---|
-| `Evaluate` | `IEnumerable<DocumentChunk> chunks`, `ClaimsPrincipal user` | `RagEvaluationResult` | `ArgumentNullException`, `InvalidOperationException` (an inspector or policy is registered; use `EvaluateAsync`), `RagGuardSecurityException` (only with `QuarantineAndThrow`) | Runs the pipeline for one caller on the calling thread. Same result as `EvaluateAsync`. |
-| `EvaluateAsync` | `IEnumerable<DocumentChunk> chunks`, `ClaimsPrincipal user`, `CancellationToken cancellationToken = default` | `ValueTask<RagEvaluationResult>` | `ArgumentNullException`, `OperationCanceledException` (caller cancelled), `RagGuardSecurityException` (only with `QuarantineAndThrow`) | Runs the pipeline for one caller. Failing chunks are returned in `BlockedChunks`. A timeout (SYS001) or an unexpected error (SYS002) blocks every chunk. Required when an inspector or policy is registered. |
+| `Evaluate` | `IEnumerable<DocumentChunk> chunks`, `ClaimsPrincipal user`, `string? correlationId = null` | `RagEvaluationResult` | `ArgumentNullException`, `InvalidOperationException` (an inspector or policy has no synchronous implementation), `RagGuardSecurityException` (only with `QuarantineAndThrow`) | Runs the pipeline for one caller on the calling thread. Use `EvaluateAsync` for an asynchronous-only inspector or policy. |
+| `Evaluate` | `IEnumerable<DocumentChunk> chunks` | `RagEvaluationResult` | `ArgumentNullException`, `InvalidOperationException` (an inspector or policy has no synchronous implementation), `RagGuardSecurityException` (only with `QuarantineAndThrow`) | Runs the pipeline without a signed-in user; user-based access checks are skipped. |
+| `EvaluateAsync` | `IEnumerable<DocumentChunk> chunks`, `ClaimsPrincipal user`, `CancellationToken cancellationToken = default`, `string? correlationId = null` | `ValueTask<RagEvaluationResult>` | `ArgumentNullException`, `OperationCanceledException` (caller cancelled), `RagGuardSecurityException` (only with `QuarantineAndThrow`) | Runs the pipeline asynchronously for one caller. |
+| `EvaluateAsync` | `IEnumerable<DocumentChunk> chunks`, `CancellationToken cancellationToken = default` | `ValueTask<RagEvaluationResult>` | `ArgumentNullException`, `OperationCanceledException` (caller cancelled), `RagGuardSecurityException` (only with `QuarantineAndThrow`) | Runs the pipeline asynchronously without a signed-in user; user-based access checks are skipped. |
 
-## IRagGuardEvaluator
-
-| Method | Parameters | Return Type | Throws | Description |
-|---|---|---|---|---|
-| `Evaluate` | `IEnumerable<DocumentChunk> chunks`, `ClaimsPrincipal user` | `RagEvaluationResult` | see `RagGuard` | The synchronous evaluation method. |
-| `EvaluateAsync` | `IEnumerable<DocumentChunk> chunks`, `ClaimsPrincipal user`, `CancellationToken cancellationToken = default` | `ValueTask<RagEvaluationResult>` | see `RagGuard` | The asynchronous evaluation method. |
+Failing chunks are returned in `BlockedChunks`. A timeout (SYS001) or an unexpected error (SYS002) blocks every chunk. When a nonblank `correlationId` is supplied, audit events use it; otherwise RagGuard uses the current activity trace identifier or generates one.
 
 ## DocumentChunk
 
@@ -169,7 +166,7 @@ The shared user helper. It builds a `ClaimsPrincipal` for applications that do n
 
 | Method | Parameters | Return Type | Throws | Description |
 |---|---|---|---|---|
-| `DataFenceUser.Create` | `string? userId`, `string? tenantId`, `IEnumerable<string>? roles` | `ClaimsPrincipal` | none | Returns an anonymous principal when `userId` is null or blank. Otherwise returns an authenticated principal with the name, the name identifier, the optional `TenantId` claim and one role claim per role. |
+| `DataFenceUser.Create` | `string? userId = null`, `string? tenantId = null`, `IEnumerable<string>? roles = null` | `ClaimsPrincipal` | none | Returns an anonymous principal when `userId` is null or blank. Otherwise returns an authenticated principal with the name, the name identifier, the optional `TenantId` claim and one role claim per role. |
 
 | Constant | Value | Description |
 |---|---|---|
@@ -179,7 +176,7 @@ The shared user helper. It builds a `ClaimsPrincipal` for applications that do n
 
 | Method | Parameters | Return Type | Throws | Description |
 |---|---|---|---|---|
-| `AuditCallerId.Format` | `string callerId`, `AuditCallerIdMode mode`, `string? key` | `string` | none | Returns the caller id as written to audit events. `Raw` returns it unchanged. `Hashed` returns lowercase hexadecimal: HMAC-SHA256 with the key, or SHA-256 when no key is given. |
+| `AuditCallerId.Format` | `string callerId`, `AuditCallerIdMode mode`, `string? key = null` | `string` | none | Returns the caller id as written to audit events. `Raw` returns it unchanged. `Hashed` returns lowercase hexadecimal: HMAC-SHA256 with the key, or SHA-256 when no key is given. |
 
 | Value | Description |
 |---|---|
@@ -192,7 +189,7 @@ An `IAuditLog` that writes events to a file, one line per event. You give it a f
 
 | Method | Parameters | Return Type | Throws | Description |
 |---|---|---|---|---|
-| `AuditLog` (constructor) | `string filePath`, `AuditLogMode mode`, `bool tamperEvident`, `byte[]? encryptionKey` | none | `ArgumentException` when the path is blank or the key is not 32 bytes | Creates the log. `mode` defaults to `Append`, `tamperEvident` to `false` and `encryptionKey` to `null`. The file is created when the first event is written. In `Create` mode an existing file is replaced. |
+| `AuditLog` (constructor) | `string filePath`, `AuditLogMode mode = AuditLogMode.Append`, `bool tamperEvident = false`, `byte[]? encryptionKey = null` | none | `ArgumentException` when the path is blank or the key is not 32 bytes | Creates the log. The file is created when the first event is written. In `Create` mode an existing file is replaced. |
 | `Write` | `string message` | `void` | `ArgumentNullException` | Adds a note of your own to the log. |
 | `Write` | `AuditEvent auditEvent` | `void` | `ArgumentNullException`; `InvalidOperationException` when an existing file cannot be read | Appends one event. `RagGuard` calls this for you. |
 | `Read` | none | `IReadOnlyList<AuditEntry>` | `InvalidOperationException` when the file cannot be read | Returns every entry, oldest first. |
@@ -241,6 +238,7 @@ Thrown only when `OnPromptInjection` is `QuarantineAndThrow` and a pattern is fo
 | `RagRules.All` | `IReadOnlyList<RuleInfo>` | Every rule with its stage, description and default severity. |
 | `RagRules.Find(string code)` | `RuleInfo?` | Finds a rule by code, ignoring case. Null when unknown. |
 | `RuleCodes.*` | `const string` | One constant per rule code. |
+| `RuleCodes.InstructionOverride` | `const string` | `INJ001`. Text that tells the model to ignore or replace its instructions. |
 
 ## RagGuardDefaults
 

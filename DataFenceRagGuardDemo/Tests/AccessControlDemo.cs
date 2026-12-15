@@ -240,7 +240,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("13. (blocked) No user is given, but BlockChunksWithoutTenant is on, so a chunk with no tenant is blocked.");
-            // API: DocumentChunk, DocumentChunk.TenantId, RagGuardOptions.BlockChunksWithoutTenant, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuardOptions, DocumentChunk, DocumentChunk.TenantId, RagGuardOptions.BlockChunksWithoutTenant, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates two chunks with BlockChunksWithoutTenant on and no user.
             // The chunk without a tenant is blocked, and the chunk with a tenant is approved.
 
@@ -432,7 +432,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("23. (blocked) BlockChunksWithoutTenant is on, so a chunk with no tenant is blocked for a user too.");
-            // API: DocumentChunk, RagGuardOptions.BlockChunksWithoutTenant, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuardOptions, DocumentChunk, RagGuardOptions.BlockChunksWithoutTenant, Evaluate, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Evaluates a chunk with no tenant for an acme user with BlockChunksWithoutTenant on.
             // It is blocked because a chunk with no tenant is blocked when that option is on.
 
