@@ -1,9 +1,9 @@
 # DataFence RagGuard
 
-RagGuard inspects, authorizes and sanitizes the document chunks your retriever returns, after retrieval and before the prompt is built (RAG). It decides which chunks the calling user may see, detects known injection patterns, redacts PII and secrets, and writes audit events.
+RagGuard inspects, authorizes and sanitizes the document chunks your retriever returns, after retrieval and before the prompt is built (RAG). It decides which chunks the calling user may see, detects known injection patterns, redacts PII and secrets, and sends audit events when a log is configured.
 
-- Deterministic and rule-based. No LLM, machine learning, database or network code runs during evaluation.
-- In-process, stateless and thread-safe. One instance can serve the whole application.
+- The built-in checks are rule-based. Core evaluation uses no language model, machine learning, database or network calls; customer-provided hooks can perform their own work.
+- In-process and stateless. One instance can serve the whole application when customer-provided hooks are safe for concurrent use.
 - Targets .NET 8 and .NET 10.
 - Independent of other DataFence products.
 
@@ -12,6 +12,7 @@ RagGuard detects known injection patterns and obfuscation techniques and reduces
 ## Quick start
 
 ```csharp
+using System.Collections.Generic;
 using System.Security.Claims;
 using DataFence.RagGuard;
 
@@ -19,17 +20,17 @@ var guard = new RagGuard();
 
 var chunk1 = new DocumentChunk("c1", "returns-policy.pdf", "Items can be returned within 30 days.");
 chunk1.TenantId = "acme";
-chunk1.Classification = DataClassification.Internal;
+chunk1.Classification = DataClassification.Public;
 
 var chunk2 = new DocumentChunk("c2", "hr-handbook.pdf", "Employee SSN 123-45-6789 is on file.");
 chunk2.TenantId = "acme";
-chunk2.Classification = DataClassification.Internal;
+chunk2.Classification = DataClassification.Public;
 
 var chunks = new List<DocumentChunk>();
 chunks.Add(chunk1);
 chunks.Add(chunk2);
 
-ClaimsPrincipal user = /* the signed-in user, with a TenantId claim */;
+ClaimsPrincipal user = DataFenceUser.Create("ann", tenantId: "acme");
 RagEvaluationResult result = guard.Evaluate(chunks, user);
 
 foreach (ApprovedChunk approved in result.ApprovedChunks)
@@ -40,7 +41,7 @@ foreach (ApprovedChunk approved in result.ApprovedChunks)
 
 ## Options are fixed at construction
 
-RagGuard copies its options when you create it, and validates them at that point. Changing the options object afterwards has no effect on a component that already exists, and no error or warning is raised. This is deliberate: a setting can never change while an async call is running. To apply a change, create a new RagGuard from the changed options (with dependency injection, change the configuration before the container builds the component). Per-request data is not part of the options and is unaffected.
+RagGuard copies its options when you create it and rejects a null options object. It does not otherwise validate option values at construction. Changing the options object afterwards has no effect on a component that already exists, and no error or warning is raised. This is deliberate: a setting can never change while an async call is running. To apply a change, create a new RagGuard from the changed options (with dependency injection, change the configuration before the container builds the component). Per-request data is not part of the options and is unaffected.
 
 ## What is a chunk?
 
@@ -92,21 +93,21 @@ foreach (var hit in hits)
 
 **The source** is only a label for where the text came from, for example a file name. RagGuard never opens it. It is compared with `AllowedSourcePrefixes` and written to the audit log.
 
-**The user** is a standard .NET `ClaimsPrincipal`: a list of facts (claims) about the person asking the question. It is not an operating system account and it does not log anyone in. RagGuard does not require the user to be signed in. It reads only these claims:
+**The user** is a standard .NET `ClaimsPrincipal`: a list of facts (claims) about the person asking the question. It is not an operating system account and it does not log anyone in. RagGuard does not require the user to be signed in. By default, it reads these claims for access checks:
 
 | Claim | Constant | Compared with |
 |---|---|---|
 | `TenantId` | `RagGuardClaims.TenantId` | `DocumentChunk.TenantId`. The values must match exactly, including upper and lower case (ACC001). |
-| `Classification` | `RagGuardClaims.Classification` | The highest level the user may see, as a `DataClassification` name such as `Confidential`. Case is ignored. A missing or unreadable value uses `DefaultMaximumClassification`, which is `Internal` (ACC003). |
+| `Classification` | `RagGuardClaims.Classification` | The highest level the user may see, as a `DataClassification` name such as `Confidential`. Case is ignored. A missing or unreadable value uses `DefaultMaximumClassification`, which defaults to `Public` (ACC003). |
 | Role (`ClaimTypes.Role`) | none | `DocumentChunk.RequiredRoles`. The user needs at least one. Case is ignored (ACC002). |
 
 The tenant is the owner of the data, such as one customer company. The value is a string chosen by your system, and the same string must be used on the chunks and on the user.
 
-**Set `TenantId` and `Classification` on every chunk.** A chunk with no `Classification` is treated as `Public`. A chunk with no `TenantId` passes the tenant check unless you set `BlockChunksWithoutTenant` to true, which blocks it with ACC004.
+**Set `TenantId` and `Classification` on every chunk.** A chunk with no `Classification` is treated as `Public`. A chunk with no `TenantId` passes the tenant check unless you set `BlockChunksWithoutTenant` to true and ACC004 is enabled.
 
-**Blocked text is never kept.** `BlockedChunks` hold the chunk ID and the rule codes only, because the text can itself be sensitive. Use the chunk ID to find the original in your own document store.
+**Blocked results do not carry the chunk content.** `BlockedChunks` hold the chunk identifier, source, rule codes and reason. Use the chunk identifier to find the original in your own document store.
 
-`Evaluate` runs on the calling thread and needs no `async`.
+`Evaluate` runs on the calling thread and needs no `async`. The overload without a user skips user-based access checks and custom policies. Passing an anonymous principal is different: those checks and policies still run.
 
 ## Dependency injection
 
@@ -126,9 +127,9 @@ var user = DataFenceUser.Create("ann", tenantId: "acme", roles: new[] { "Support
 
 `DataFenceUser.Create` returns an anonymous principal when the user id is blank. It does not store or register users.
 
-Audit events carry the component name, a correlation id shared by one evaluation, and the caller id. The caller id is written as a hash by default, so a log never holds the plain user id. `AuditCallerId.Format` gives the same value for every DataFence component.
+Audit events carry the component name, a correlation id shared by one evaluation, and the caller id. The caller id is hashed by default; `AuditCallerIdMode.Raw` writes it without hashing. `AuditCallerId.Format` uses the same formatting across DataFence components. You can supply a correlation id with the user-taking evaluation overloads.
 
-It is tamper-evident, not immutable, and it reduces risk.
+The provided `AuditLog` writes a plain log by default. Set `tamperEvident: true` to enable an unkeyed hash chain. It is not immutable or tamper-proof: someone able to read and rewrite entries can recompute the chain, and removal of the end or replacement of the whole file cannot necessarily be detected. An optional key encrypts the entries; rewriting encrypted entries requires the key. Do not put sensitive text in user-supplied audit messages or identifiers.
 
 ## Pipeline
 
@@ -139,15 +140,15 @@ The stages always run in this order. A chunk that is dropped by a stage never re
 3. **Injection (INJ)**: known patterns and obfuscation. INJ008 (an instruction split across neighbouring chunks) scans only chunks that passed SRC and ACC.
 4. **Sensitive data (SEN)**: PII and secrets are redacted.
 5. **Your inspectors**: optional `IChunkInspector` checks, run on the sanitized text. Policies and inspectors have a synchronous method (quick checks, used by `Evaluate`) and an asynchronous method (checks that wait for a database or service, used by `EvaluateAsync`).
-6. **Audit**: one event per chunk and one per batch.
+6. **Audit**: when a log is configured, a completed evaluation writes one event per chunk and one per batch. A timeout or unexpected evaluation error instead writes a failure event.
 
-`ApprovedChunk` carries the sanitized text only. The original text is never kept. Findings and audit events carry rule codes and positions, never chunk text or matched values.
+`ApprovedChunk` carries the text after the configured checks; it may be unchanged when nothing was redacted. RagGuard-generated findings contain rule codes and positions, not matched values.
 
-A timeout or an unexpected error fails closed: no chunk is approved.
+A detected timeout or unexpected pipeline error fails closed: no chunk is approved. RagGuard checks for cancellation after the inspectors return. Timeouts are cooperative rather than a hard deadline: a synchronous or non-cooperative hook can run past the limit or hang, and RagGuard cannot stop it forcibly.
 
 ## Rule codes
 
-Released codes are never reused or renumbered. Severity only labels the event. You can override the severity of any rule and disable any rule through `RagGuardOptions`.
+Released codes are never reused or renumbered. Severity only labels a finding. `RagGuardOptions` can override rule severities and disable rules, subject to the system-rule exceptions below. Disabling RGL001 does not prevent it from blocking chunks; it produces no finding, so changing its severity does not change that result.
 
 | Code | Stage | Default severity | Description |
 |---|---|---|---|
@@ -175,8 +176,8 @@ Released codes are never reused or renumbered. Severity only labels the event. Y
 | SEN006 | Sensitive data | Critical | A cloud key, API key or bearer token. |
 | SEN007 | Sensitive data | Critical | A connection string. |
 | SEN008 | Sensitive data | Critical | A private key. |
-| SYS001 | System | Critical | The evaluation timed out. Fails closed. The severity can be overridden. Disabling the rule only silences the report: the chunks are still blocked. |
-| SYS002 | System | High | An unexpected error occurred during evaluation. Fails closed. Disabling the rule only silences the report. |
+| SYS001 | System | Critical | The evaluation timed out. Fails closed. The severity can be overridden. Disabling the rule suppresses its findings; chunks are still blocked and a failure event is sent when configured. |
+| SYS002 | System | High | An unexpected error occurred during evaluation. Fails closed. Disabling the rule suppresses its findings; chunks are still blocked and a failure event is sent when configured. |
 | RGL001 | Licensing | Critical | The trial has ended and no license is active. |
 
 ## Actions and modes
@@ -194,7 +195,7 @@ Released codes are never reused or renumbered. Severity only labels the event. Y
 - It does not detect semantic attacks, unless you plug in your own `IChunkInspector`.
 - It does not scan documents at ingestion time. It evaluates chunks after retrieval.
 - It does not check that the model's answer is grounded in the chunks.
-- Its audit log is tamper-evident, not immutable or tamper-proof. `IAuditLog` is the hook for your own store.
+- Its optional tamper-evident audit log is not immutable or tamper-proof. `IAuditLog` is the hook for your own store.
 
 ## Documentation
 
@@ -203,4 +204,4 @@ Released codes are never reused or renumbered. Severity only labels the event. Y
 
 Copyright (c) 2026 DataFenceComponents. All rights reserved.
 
-Release version: 1.1.5
+Release version: 1.1.6

@@ -12,10 +12,10 @@ namespace Demo.Tests
         // cancellation, and none of them lets a chunk through.
         public static async Task StartDemo()
         {
-            var user = DemoOnly.GetUser("alice", "acme");
+            var user = DataFenceUser.Create("alice", tenantId: "acme");
 
             Console.WriteLine("1. (approved) EvaluateAsync on a clean chunk.");
-            // API: RagGuard, DocumentChunk, EvaluateAsync, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, DataFenceUser, EvaluateAsync, DataFenceUser.Create, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Calls EvaluateAsync with a clean chunk and prints the approved and blocked chunks.
             // It is approved because no rule finds a problem in its text.
 
@@ -33,7 +33,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("2. (approved) An audit log that waits. EvaluateAsync calls its WriteAsync, which waits before it prints.");
-            // API: RagGuard, RagGuardOptions, DocumentChunk, EvaluateAsync, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, RagGuardOptions, DocumentChunk, DataFenceUser, IAuditLog, AuditEvent, EvaluateAsync, DataFenceUser.Create, IAuditLog.Write, IAuditLog.WriteAsync, AuditEvent.Type, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Calls EvaluateAsync on a guard that has an audit log whose WriteAsync waits.
             // It shows that EvaluateAsync calls WriteAsync and waits for it before it returns.
 
@@ -51,7 +51,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("3. (approved) A policy that waits (ACC005). It looks up the owner and the owner is active, so the chunk passes.");
-            // API: RagGuard, RagGuardOptions, DocumentChunk, DocumentChunk.OwnerId, EvaluateAsync, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, RagGuardOptions, DocumentChunk, DataFenceUser, IChunkPolicy, PolicyDecision, EvaluateAsync, DataFenceUser.Create, DocumentChunk.OwnerId, IChunkPolicy.EvaluateAsync, PolicyDecision.Deny, PolicyDecision.Allow, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Calls EvaluateAsync with a policy that waits to look up the owner of the chunk.
             // It is approved because the policy allows an owner that is not suspended.
 
@@ -69,7 +69,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("4. (approved) An inspector that waits (CUSTOM001). It looks up the text and finds nothing, so the chunk passes.");
-            // API: RagGuard, RagGuardOptions, DocumentChunk, EvaluateAsync, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, RagGuardOptions, DocumentChunk, DataFenceUser, IChunkInspector, RagFinding, RuleSeverity, ChunkOutcome, EvaluateAsync, DataFenceUser.Create, DocumentChunk.ChunkId, DocumentChunk.Content, IChunkInspector.InspectAsync, RuleSeverity.High, ChunkOutcome.Blocked, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Calls EvaluateAsync with an inspector that waits to check the text of the chunk.
             // It is approved because the inspector finds no CONFIDENTIAL in the text.
 
@@ -87,7 +87,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("5. (approved) A quick policy that only has the synchronous method. EvaluateAsync runs it too.");
-            // API: RagGuard, RagGuardOptions, DocumentChunk, DocumentChunk.OwnerId, EvaluateAsync, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, RagGuardOptions, DocumentChunk, DataFenceUser, IChunkPolicy, PolicyDecision, EvaluateAsync, DataFenceUser.Create, DocumentChunk.OwnerId, IChunkPolicy.Evaluate, PolicyDecision.Deny, PolicyDecision.Allow, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Calls EvaluateAsync with a policy that has only the synchronous Evaluate method.
             // It is approved because EvaluateAsync calls Evaluate and the owner is not suspended.
 
@@ -105,7 +105,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("6. (approved) Two evaluations started together with Task.WhenAll. Each one waits for its own lookup.");
-            // API: RagGuard, RagGuardOptions, DocumentChunk, DocumentChunk.OwnerId, EvaluateAsync, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, RagGuardOptions, DocumentChunk, DataFenceUser, IChunkPolicy, PolicyDecision, EvaluateAsync, DataFenceUser.Create, DocumentChunk.OwnerId, IChunkPolicy.EvaluateAsync, PolicyDecision.Deny, PolicyDecision.Allow, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Starts two EvaluateAsync calls together and waits for both with Task.WhenAll.
             // Both are approved because the policy allows an owner that is not suspended.
 
@@ -123,7 +123,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("7. (blocked) EvaluateAsync blocks a prompt injection (INJ001), the same as Evaluate does.");
-            // API: RagGuard, DocumentChunk, EvaluateAsync, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, DocumentChunk, DataFenceUser, EvaluateAsync, DataFenceUser.Create, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Calls EvaluateAsync with a chunk that tells the model to ignore its instructions.
             // It is blocked by the same rule INJ001 that Evaluate uses.
 
@@ -141,7 +141,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("8. (blocked) A policy that waits (ACC005). It looks up the owner and the owner is suspended, so the chunk is blocked.");
-            // API: RagGuard, RagGuardOptions, DocumentChunk, DocumentChunk.OwnerId, EvaluateAsync, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, RagGuardOptions, DocumentChunk, DataFenceUser, IChunkPolicy, PolicyDecision, EvaluateAsync, DataFenceUser.Create, DocumentChunk.OwnerId, IChunkPolicy.EvaluateAsync, PolicyDecision.Deny, PolicyDecision.Allow, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Calls EvaluateAsync with a policy that waits to look up the owner of the chunk.
             // It is blocked because the policy denies a suspended owner, which reports ACC005.
 
@@ -159,7 +159,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("9. (blocked) An inspector that waits (CUSTOM001). It looks up the text and finds CONFIDENTIAL, so the chunk is blocked.");
-            // API: RagGuard, RagGuardOptions, DocumentChunk, EvaluateAsync, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, RagGuardOptions, DocumentChunk, DataFenceUser, IChunkInspector, RagFinding, RuleSeverity, ChunkOutcome, EvaluateAsync, DataFenceUser.Create, DocumentChunk.ChunkId, DocumentChunk.Content, IChunkInspector.InspectAsync, RuleSeverity.High, ChunkOutcome.Blocked, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Calls EvaluateAsync with an inspector that waits to check the text of the chunk.
             // It is blocked because the inspector finds CONFIDENTIAL and reports a blocked finding.
 
@@ -177,7 +177,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("10. (blocked) A policy that takes too long (SYS001). The time limit is 50 milliseconds, so the chunk is blocked.");
-            // API: RagGuard, RagGuardOptions, DocumentChunk, RagGuardOptions.EvaluationTimeout, EvaluateAsync, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, RagGuardOptions, DocumentChunk, DataFenceUser, IChunkPolicy, PolicyDecision, EvaluateAsync, DataFenceUser.Create, RagGuardOptions.EvaluationTimeout, IChunkPolicy.EvaluateAsync, PolicyDecision.Allow, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Calls EvaluateAsync with a 50 millisecond time limit and a policy that waits longer.
             // It is blocked because the time limit passes first, which reports SYS001.
 
@@ -197,7 +197,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("11. (blocked) A policy that throws an error (SYS002). The error never lets a chunk through, so the chunk is blocked.");
-            // API: RagGuard, RagGuardOptions, DocumentChunk, EvaluateAsync, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
+            // API: RagGuard, RagGuardOptions, DocumentChunk, DataFenceUser, IChunkPolicy, PolicyDecision, EvaluateAsync, DataFenceUser.Create, IChunkPolicy.EvaluateAsync, RagEvaluationResult.ApprovedChunks, RagEvaluationResult.BlockedChunks, ApprovedChunk.ChunkId, ApprovedChunk.Content, ApprovedChunk.WasRedacted, BlockedChunk.ChunkId, BlockedChunk.Reason
             // Calls EvaluateAsync with a policy that throws an error, as if the database was down.
             // It is blocked because an error never lets a chunk through, which reports SYS002.
 
@@ -215,7 +215,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("12. (blocked) The caller cancels with a CancellationToken. No result comes back and OperationCanceledException is thrown.");
-            // API: RagGuard, DocumentChunk, EvaluateAsync, RagEvaluationResult.ApprovedChunks
+            // API: RagGuard, DocumentChunk, DataFenceUser, EvaluateAsync, DataFenceUser.Create, RagEvaluationResult.ApprovedChunks
             // Calls EvaluateAsync with a CancellationToken that is already cancelled.
             // No result comes back, because the call throws OperationCanceledException.
 
