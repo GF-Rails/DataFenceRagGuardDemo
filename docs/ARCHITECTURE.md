@@ -77,6 +77,12 @@ Card numbers are reported only when they pass the Luhn check.
 
 RagGuard events can contain the component name, tenant, caller, chunk identifier, source, outcome, rule findings, correlation id, timestamp and duration. The caller is hashed by default, including the fallback value `anonymous`; Raw mode writes it unchanged. The file log stores rule codes and details, but not full findings or outcome. RagGuard does not put chunk content or matched values into its audit fields; user-supplied messages and identifiers are written as supplied and should not contain sensitive text.
 
+## Dependency injection assembly
+
+`AddRagGuard` is compiled into `DataFence.RagGuard.dll` while retaining the `DataFence.RagGuard.DependencyInjection` namespace. The assembly depends on the external `Microsoft.Extensions.DependencyInjection.Abstractions` package; Microsoft assemblies are not bundled. Direct-DLL users should add that package when their host does not already provide it, and add `Microsoft.Extensions.DependencyInjection` if they also need a container implementation.
+
+When upgrading, rebuild applications against this release and remove any manual reference to the former `DataFence.RagGuard.DependencyInjection.dll`.
+
 ## Extension points
 
 - `IChunkPolicy` for custom access rules (ACC005).

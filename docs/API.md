@@ -1,6 +1,6 @@
 # RagGuard API reference
 
-Namespace `DataFence.RagGuard`. Dependency injection helpers are in `DataFence.RagGuard.DependencyInjection`.
+Namespace `DataFence.RagGuard`. Dependency injection helpers are included in `DataFence.RagGuard.dll` and remain in the `DataFence.RagGuard.DependencyInjection` namespace. Their `IServiceCollection` types come from the external `Microsoft.Extensions.DependencyInjection.Abstractions` package; Microsoft assemblies are not bundled into RagGuard.
 
 ## Options are fixed at construction
 
@@ -367,5 +367,11 @@ Information about the running RagGuard build is available through these static m
 | `AddRagGuard` | `IServiceCollection services`, `Action<RagGuardOptions>? configure` | `IServiceCollection` | `ArgumentNullException` | Same, and runs `configure` once when the options are first requested. |
 
 Registered `IAuditLog`, `IChunkInspector` and `IChunkPolicy` services are passed to the guard. The registration also provides `IRagGuardEvaluator` as the same singleton `RagGuard`, unless an evaluator is already registered.
+
+NuGet includes `Microsoft.Extensions.DependencyInjection.Abstractions` 8.0.2 as an external package dependency. When referencing the RagGuard DLL directly, add that package for the target framework if the host does not already provide it. If the host has no dependency-injection container, add `Microsoft.Extensions.DependencyInjection` 8.0.1 to provide one. Neither Microsoft assembly is included in `DataFence.RagGuard.dll`.
+
+### Upgrade note
+
+Rebuild applications against this release and remove any manual reference to `DataFence.RagGuard.DependencyInjection.dll`. The `DataFence.RagGuard.DependencyInjection` namespace and `AddRagGuard` methods remain unchanged.
 
 Copyright (c) 2026 DataFenceComponents. All rights reserved.

@@ -111,11 +111,24 @@ The tenant is the owner of the data, such as one customer company. The value is 
 
 ## Dependency injection
 
+The registration helpers are included in `DataFence.RagGuard.dll`; their namespace remains `DataFence.RagGuard.DependencyInjection`.
+
 ```csharp
+using DataFence.RagGuard;
+using DataFence.RagGuard.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
+
+var services = new ServiceCollection();
 services.AddRagGuard(options => options.OnPromptInjection = InjectionAction.StripSpan);
 ```
 
 Ask for `IRagGuardEvaluator` where you need it. A registered `IAuditLog`, `IChunkPolicy` or `IChunkInspector` is used automatically.
+
+NuGet installs the required Microsoft dependency as a normal package dependency. If you use the RagGuard DLL directly, reference `Microsoft.Extensions.DependencyInjection.Abstractions` 8.0.2. If your host does not already provide a dependency-injection container, also reference `Microsoft.Extensions.DependencyInjection` 8.0.1. These Microsoft assemblies remain separate and are not bundled into RagGuard.
+
+### Upgrade note
+
+The dependency-injection helpers are now part of `DataFence.RagGuard.dll`. Rebuild your application against this release and remove any manual reference to the old `DataFence.RagGuard.DependencyInjection.dll`. Existing `using DataFence.RagGuard.DependencyInjection;` statements remain unchanged.
 
 ## Users and audit
 
@@ -204,4 +217,4 @@ Released codes are never reused or renumbered. Severity only labels a finding. `
 
 Copyright (c) 2026 DataFenceComponents. All rights reserved.
 
-Release version: 1.1.6
+Release version: 1.1.7
