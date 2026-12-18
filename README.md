@@ -217,4 +217,4 @@ Released codes are never reused or renumbered. Severity only labels a finding. `
 
 Copyright (c) 2026 DataFenceComponents. All rights reserved.
 
-Release version: 1.1.7
+Release version: 1.1.8
